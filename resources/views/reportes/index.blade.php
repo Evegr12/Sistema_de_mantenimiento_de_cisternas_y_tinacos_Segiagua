@@ -1,5 +1,8 @@
 @extends('layouts.app-master') 
 @section('content')
+    <div class="mt-3">
+        <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+    </div><br>
 <div class="container">
     <h1>Mis reportes</h1>
 
@@ -8,6 +11,14 @@
     {{-- Formulario de filtro --}}
     <form method="GET" action="{{ route('reportes.index') }}" class="mb-3">
         <div class="row g-2 align-items-center">
+            {{-- ID --}}
+            <div class="col-auto">
+                <label for="reporte_id" class="col-form-label">ID del reporte:</label>
+            </div>
+            <div class="col-auto">
+                <input type="text" name="reporte_id" id="reporte_id" class="form-control" value="{{ request('reporte_id') }}">
+            </div>
+            {{-- Alcaldía --}}
             <div class="col-auto">
                 <label for="alcaldia" class="col-form-label">Filtrar por alcaldía:</label>
             </div>
@@ -20,6 +31,23 @@
                         </option>
                     @endforeach
                 </select>
+            </div>
+            {{-- Estatus --}}
+            <div class="col-auto">
+                <label for="estatus" class="col-form-label">Estatus:</label>
+                <select name="estatus" id="estatus" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="pendiente" {{ request('estatus') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                    <option value="en_proceso" {{ request('estatus') == 'en_proceso' ? 'selected' : '' }}>En proceso</option>
+                    <option value="incompleto" {{ request('estatus') == 'incompleto' ? 'selected' : '' }}>Incompleto</option>
+                    <option value="completado" {{ request('estatus') == 'completado' ? 'selected' : '' }}>Completado</option>
+                </select>
+            </div>
+
+            {{-- Nombre del solicitante --}}
+            <div class="col-auto">
+                <label for="nombre_solicitante" class="col-form-label">Nombre del solicitante:</label>
+                <input type="text" name="nombre_solicitante" class="form-control" value="{{ request('nombre_solicitante') }}">
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-secondary">Filtrar</button>
@@ -45,7 +73,7 @@
                     <td>{{ $reporte->alcaldia->nombre ?? 'Sin alcaldía' }}</td>
                     <td>{{ $reporte->estatus }}</td>
                     <td class="d-flex gap-1">
-                        <a href="{{ route('reportes.store', ['id' => $reporte->id]) }}" class="btn btn-primary btn-sm">Ver</a>
+                        <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" class="btn btn-primary btn-sm">Ver</a>
                         <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" class="btn btn-warning btn-sm">Editar</a>
                         <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
                             @csrf
@@ -61,6 +89,16 @@
             @endforelse
         </tbody>
     </table>
+    @if ($reportes->total() > 0)
+        <p>
+            Mostrando del <strong>{{ $reportes->firstItem() }}</strong> al 
+            <strong>{{ $reportes->lastItem() }}</strong> de 
+            <strong>{{ $reportes->total() }}</strong> reportes.
+        </p>
+    @endif
+    <div class="d-flex justify-content-center mt-3">
+        {{ $reportes->links() }}
+    </div>
 </div>
 @endsection
 

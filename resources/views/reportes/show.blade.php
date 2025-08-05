@@ -1,9 +1,11 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+</div>
 <div class="container mt-4" style="max-width: 800px;">
     @csrf
-
     <div class="card mb-3">
         <div class="card-header fw-bold">Reporte #{{ $reporte->id }}</div>
         <div class="card-body">
@@ -48,7 +50,7 @@
         <div class="card-body">
             <div class="row mb-2">
                 <div class="col-md-6"><strong>Tipo de lugar:</strong> {{ $reporte->tipo_lugar }}</div>
-                <div class="col-md-6"><strong>Alcaldía:</strong> {{ $reporte->alcaldia }}</div>
+                <div class="col-md-6"><strong>Alcaldía:</strong> {{ $reporte->alcaldia_id }}</div>
             </div>
             <div class="row mb-2">
                 <div class="col-md-6"><strong>Colonia:</strong> {{ $reporte->colonia }}</div>
@@ -97,7 +99,11 @@
 
     <div class="text-center">
         <a href="{{ route('reportes.edit', $reporte->id) }}" class="btn btn-warning btn-sm me-2">Editar</a>
-        <a href="{{ route('reportes.delete', $reporte->id) }}" class="btn btn-danger btn-sm me-2">Eliminar</a>
+        <form action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger btn-sm me-2">Eliminar</button>
+        </form>
         <a href="{{ route('reportes.index') }}" class="btn btn-secondary btn-sm">Volver a Reportes</a>
     </div>
 </div>

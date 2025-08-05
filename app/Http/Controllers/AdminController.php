@@ -14,7 +14,7 @@ class AdminController extends Controller
 
         $reportes = DB::table('procesos') 
             ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
-            ->join('alcaldias', 'reportes.alcaldia', '=', 'alcaldias.id')
+            ->join('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
             ->select(
                 'alcaldias.nombre as alcaldia',
                 DB::raw('count(*) as total'),
@@ -30,6 +30,7 @@ class AdminController extends Controller
         $procesosPorAlcaldia = collect($alcaldias)->map(function ($nombre, $id) use ($reportes) {
             $datos = $reportes->firstWhere('alcaldia', $nombre);
             return (object) [
+                'id_alcaldia' => $id,
                 'alcaldia' => $nombre,
                 'total' => $datos->total ?? 0,
                 'completados' => $datos->completados ?? 0,

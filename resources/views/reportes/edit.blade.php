@@ -1,5 +1,8 @@
 @extends('layouts.app-master')
 @section('content')
+<div class="mt-3">
+    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+</div>
 <div class="container mt-4" style="max-width: 900px;">
     <h4 class="mb-3">Editar Reporte:  {{ $reporte->id }} </h4>
 
@@ -58,7 +61,7 @@
                 <label class="form-label">Alcaldía</label>
                 <select name="alcaldia" id="alcaldia" class="form-select" required>
                     @foreach($alcaldias as $a)
-                        <option value="{{ $a->id }}" {{ $reporte->alcaldia == $a->id ? 'selected' : '' }}>{{ $a->nombre }}</option>
+                        <option value="{{ $a->id }}" {{ $reporte->alcaldia_id == $a->id ? 'selected' : '' }}>{{ $a->nombre }}</option>
                     @endforeach
                 </select>
             </div>

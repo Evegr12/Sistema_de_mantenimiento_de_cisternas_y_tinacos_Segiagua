@@ -35,8 +35,8 @@
         </div>
 
         <div class="d-flex justify-content-center gap-4 flex-wrap mb-5">
-            <a href="#" class="btn btn-outline-primary">Usuarios registrados</a>
-            <a href="#" class="btn btn-outline-success">Permisos</a>
+            <a href="{{ route('admin.usuarios') }}" class="btn btn-outline-primary">Usuarios registrados</a>
+            <a href="{{ route('admin.permisos') }}" class="btn btn-outline-success">Permisos</a>
             <a href="{{route('reportes.create')}}" class="btn btn-outline-warning">Crear reporte</a>
             <a href="{{route('reportes.store')}}" class="btn btn-outline-danger">Ver reportes</a>
         </div>
@@ -46,7 +46,7 @@
         <div class="row">
             @foreach($procesosPorAlcaldia as $item)
                 <div class="col-md-4">
-                    <div class="card mb-3 shadow">
+                    <div class="card mb-3 shadow" onclick="window.location='{{ route('reportes.porAlcaldia', $item->id_alcaldia) }}'" style="cursor:pointer;">
                         <div class="card-body">
                             <h5 class="card-title">{{ $item->alcaldia }}</h5>
                             <p class="card-text">

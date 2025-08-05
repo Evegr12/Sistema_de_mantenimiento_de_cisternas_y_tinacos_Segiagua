@@ -11,32 +11,40 @@ use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
-    
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $query = Reporte::with('alcaldia')->where('user_id', Auth::id());
 
-        // Filtro por alcaldía si se seleccionó alguna
-        if ($request->has('alcaldia') && $request->alcaldia != '') {
-            $query->where('alcaldia', $request->alcaldia);
+        // Filtro por ID del reporte
+        if ($request->filled('reporte_id')) {
+            $query->where('id', $request->reporte_id);
         }
 
-        $reportes = $query->get();
+        // Filtro por alcaldía
+        if ($request->filled('alcaldia_id')) {
+            $query->where('alcaldia_id', $request->alcaldia_id);
+        }
+
+        // Filtro por estatus
+        if ($request->filled('estatus')) {
+            $query->where('estatus', $request->estatus);
+        }
+
+        // Filtro por nombre del solicitante
+        if ($request->filled('nombre_solicitante')) {
+            $query->where('nombre_solicitante', 'like', '%' . $request->nombre_solicitante . '%');
+        }
+
+        //10 resultados por página
+        $reportes = $query->paginate(10);
+
         $alcaldias = Alcaldia::all();
-
-        $reporte = Reporte::with('alcaldiaRelacion')->first();
-        dd($reporte->alcaldiaRelacion); // Aquí debes acceder a la RELACIÓN, no al atributo
-
+         // Se pasa la selección actual al paginador
+        $reportes->appends($request->all());
 
         return view('reportes.index', compact('reportes', 'alcaldias'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $user = Auth::user(); // Usuario autenticado
@@ -45,11 +53,7 @@ class ReporteController extends Controller
 
     }
 
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)// guardar reportes
+    public function store(Request $request)// guarda los reportes
     {
         //dd($request->all());
 
@@ -62,7 +66,7 @@ class ReporteController extends Controller
             'nombre_2docontacto' => 'nullable|string',
             'num_cel_2docontacto' => 'nullable|numeric',
             'tipo_lugar' => 'required|string',
-            'alcaldia' => 'required|string',
+            'alcaldia_id' => 'required|string',
             'colonia' => 'required|string',
             'codigo_postal' => 'required|string',
             'calle' => 'required|string',
@@ -124,9 +128,6 @@ class ReporteController extends Controller
         return view('reportes.show',compact('reporte'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         $reporte = DB::table('reportes')
@@ -138,12 +139,9 @@ class ReporteController extends Controller
         
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+
     public function edit(string $id)
     {
-        //
         // Obtener las alcaldías para el select
         $alcaldias = DB::table('alcaldias')->get();
          $reporte = DB::table('reportes')
@@ -153,14 +151,11 @@ class ReporteController extends Controller
          ->first();
 
         // Obtener colonias para la alcaldía guardada en el reporte
-         $colonias = DB::table('colonias')->where('alcaldia_id', $reporte->alcaldia)->get();
+         $colonias = DB::table('colonias')->where('alcaldia_id', $reporte->alcaldia_id)->get();
 
         return view('reportes.edit', compact('reporte', 'alcaldias', 'colonias'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
         // Validar los campos que quieres actualizar (opcional pero recomendado)
@@ -172,7 +167,7 @@ class ReporteController extends Controller
             'nombre_2docontacto' => 'nullable|string|max:255',
             'num_cel_2docontacto' => 'nullable|string|max:20',
             'tipo_lugar' => 'required|string|in:casa,condominio,edificio,escuela',
-            'alcaldia' => 'required|integer',
+            'alcaldia_id' => 'required|integer',
             'colonia' => 'nullable|string|max:255',
             'codigo_postal' => 'required|string|max:10',
             'calle' => 'required|string|max:255',
@@ -186,7 +181,6 @@ class ReporteController extends Controller
             'num_cisternas' => 'nullable|integer',
             'capacidad_cisternas' => 'nullable|integer',
             'descripcion' => 'nullable|string',
-            // Puedes agregar otros campos si es necesario
         ]);
 
         // Para checkbox, si no vienen, hay que establecer valor por defecto (0)
@@ -203,7 +197,7 @@ class ReporteController extends Controller
             'nombre_2docontacto' => $request->input('nombre_2docontacto'),
             'num_cel_2docontacto' => $request->input('num_cel_2docontacto'),
             'tipo_lugar' => $request->input('tipo_lugar'),
-            'alcaldia' => $request->input('alcaldia'),
+            'alcaldia_id' => $request->input('alcaldia_id'),
             'colonia' => $request->input('colonia'),
             'codigo_postal' => $request->input('codigo_postal'),
             'calle' => $request->input('calle'),
@@ -224,15 +218,11 @@ class ReporteController extends Controller
     }
 
 
-
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
          $reporte = DB::table('reportes')
-         ->where('id', $id)->delete(['id']);
+         ->where('id', '=', $id)->delete();
+         return redirect()->route('reportes.index')->with('success', 'Reporte eliminado!');
     }
 
     public function colonias($alcaldia_id)
@@ -245,6 +235,12 @@ class ReporteController extends Controller
         return response()->json($colonias);
     }
 
-
-  
+    public function porAlcaldia($id)
+    {
+        $alcaldia = Alcaldia::findOrFail($id);
+        $reportes = Reporte::where('alcaldia_id', $id)->paginate(10); 
+        return view('reportes.por-alcaldia', compact('reportes', 'alcaldia'));
+    }
+    
 }
+

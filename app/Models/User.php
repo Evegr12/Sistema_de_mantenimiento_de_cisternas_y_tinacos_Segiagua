@@ -51,4 +51,16 @@ class User extends Authenticatable
         $this->attributes['password'] = bcrypt($value);
             
     }
+
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class);
+    }
+
+    // Método helper para checar si un usuario tiene un permiso:
+    public function hasPermission($permissionName)
+    {
+        return $this->permissions()->where('name', $permissionName)->exists();
+    }
+
 }

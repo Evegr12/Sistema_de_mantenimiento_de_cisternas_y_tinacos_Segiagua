@@ -17,7 +17,7 @@ class Reporte extends Model
     'nombre_2docontacto',
     'num_cel_2docontacto',
     'tipo_lugar',
-    'alcaldia',
+    'alcaldia_id',
     'colonia',
     'codigo_postal',
     'calle',
@@ -34,9 +34,9 @@ class Reporte extends Model
     'descripcion',
 ];
 
-    public function alcaldiaRelacion()
+    public function alcaldia()
     {
-        return $this->belongsTo(Alcaldia::class, 'alcaldia');
+        return $this->belongsTo(Alcaldia::class, 'alcaldia_id');
     }
 
 

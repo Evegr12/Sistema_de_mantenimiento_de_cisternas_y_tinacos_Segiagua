@@ -1,6 +1,9 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+</div>
 <div class="container mt-4" style="max-width: 900px;">
     <h2 class="mb-4">Crear Reporte</h2>
 
