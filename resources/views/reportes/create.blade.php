@@ -78,8 +78,8 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label for="alcaldia" class="form-label">Alcaldía</label>
-                    <select name="alcaldia" id="alcaldia" class="form-select" required>
+                    <label for="alcaldia_id" class="form-label">Alcaldía</label>
+                    <select name="alcaldia_id" id="alcaldia" class="form-select" required>
                         <option value="">Seleccione una alcaldía</option>
                         @foreach($alcaldias as $alcaldia)
                             <option value="{{ $alcaldia->id }}">{{ $alcaldia->nombre }}</option>

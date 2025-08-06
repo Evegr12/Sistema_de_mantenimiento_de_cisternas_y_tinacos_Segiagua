@@ -13,12 +13,29 @@
     </button>
 
     <!-- Contenido colapsable -->
+    @php
+      if(auth()->user()->role === 'administrador') {
+          $homeRoute = route('admin.home');
+      } elseif(auth()->user()->role === 'capturista') {
+          $homeRoute = route('capturista.home');
+      } elseif(auth()->user()->role === 'extractor') {
+          $homeRoute = route('extractor.home');
+      } elseif(auth()->user()->role === 'limpiador') {
+          $homeRoute = route('limpiador.home');
+      } elseif(auth()->user()->role === 'llenador') {
+          $homeRoute = route('llenador.home');
+      } else {
+          $homeRoute = route('home'); // ruta por defecto
+      }
+    @endphp
+
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="{{ route('admin.home') }}" style="text-align: right">Home</a>
+          <a class="nav-link active" aria-current="page" href="{{ $homeRoute }}" style="text-align: right">Home</a>
         </li>
       </ul>
+    </div>
 
       <!-- Menú de usuario -->
       <ul class="navbar-nav mb-2 mb-lg-0">

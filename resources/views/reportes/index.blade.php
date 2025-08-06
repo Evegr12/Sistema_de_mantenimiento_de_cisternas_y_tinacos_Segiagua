@@ -75,11 +75,13 @@
                     <td class="d-flex gap-1">
                         <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" class="btn btn-primary btn-sm">Ver</a>
                         <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" class="btn btn-warning btn-sm">Editar</a>
-                        <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                        </form>
+                        @if(auth()->user()->hasPermission('eliminar_reportes'))
+                            <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty

@@ -50,10 +50,10 @@
         <div class="card-body">
             <div class="row mb-2">
                 <div class="col-md-6"><strong>Tipo de lugar:</strong> {{ $reporte->tipo_lugar }}</div>
-                <div class="col-md-6"><strong>Alcaldía:</strong> {{ $reporte->alcaldia_id }}</div>
+                <div class="col-md-6"><strong>Alcaldía:</strong> {{ $reporte->nombre_alcaldia }}</div>
             </div>
             <div class="row mb-2">
-                <div class="col-md-6"><strong>Colonia:</strong> {{ $reporte->colonia }}</div>
+                <div class="col-md-6"><strong>Colonia:</strong> {{ $reporte->nombre_colonia }}</div>
                 <div class="col-md-6"><strong>Código postal:</strong> {{ $reporte->codigo_postal }}</div>   
             </div>
             <div class="row mb-2">

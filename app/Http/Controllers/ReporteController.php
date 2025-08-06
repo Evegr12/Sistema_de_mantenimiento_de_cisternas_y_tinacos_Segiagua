@@ -13,7 +13,14 @@ class ReporteController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Reporte::with('alcaldia')->where('user_id', Auth::id());
+        $user = Auth::user();
+
+        $query = Reporte::with('alcaldia');
+
+        // Si no es admin, filtra solo los reportes del usuario autenticado
+        if ($user->role !== 'administrador') {
+            $query->where('user_id', $user->id);
+        }
 
         // Filtro por ID del reporte
         if ($request->filled('reporte_id')) {
@@ -35,15 +42,17 @@ class ReporteController extends Controller
             $query->where('nombre_solicitante', 'like', '%' . $request->nombre_solicitante . '%');
         }
 
-        //10 resultados por página
+        // 10 resultados por página
         $reportes = $query->paginate(10);
 
         $alcaldias = Alcaldia::all();
-         // Se pasa la selección actual al paginador
+
+        // Se pasa la selección actual al paginador
         $reportes->appends($request->all());
 
         return view('reportes.index', compact('reportes', 'alcaldias'));
     }
+
 
     public function create()
     {
@@ -93,7 +102,7 @@ class ReporteController extends Controller
 
         $reporte = new Reporte($request->all());
         $reporte->user_id = $user->id; // capturista actual
-        $reporte->nombre_capturista = $user->nombre;
+        //$reporte->nombre_capturista = $user->nombre;
         $reporte->organismo = 'SACMEX';
         $reporte->extraccion = $request->has('extraccion');
         $reporte->lavado = $request->has('lavado');
@@ -131,14 +140,20 @@ class ReporteController extends Controller
     public function show(string $id)
     {
         $reporte = DB::table('reportes')
-        ->leftJoin('users', 'reportes.user_id', '=', 'users.id')
-        ->select('reportes.*', 'users.name as nombre_capturista')
-        ->where('reportes.id', $id)
-        ->first();//first en lugar de get ya que retorna un objeto en vez de una colección 
-         return view('reportes.show',compact('id', 'reporte'));
-        
-    }
+            ->leftJoin('users', 'reportes.user_id', '=', 'users.id')
+            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->select(
+                'reportes.*',
+                'users.name as nombre_capturista',
+                'alcaldias.nombre as nombre_alcaldia',
+                'colonias.nombre as nombre_colonia'
+            )
+            ->where('reportes.id', $id)
+            ->first(); // retorna un objeto en vez de colección
 
+        return view('reportes.show', compact('id', 'reporte'));
+    }
 
     public function edit(string $id)
     {
@@ -167,7 +182,7 @@ class ReporteController extends Controller
             'nombre_2docontacto' => 'nullable|string|max:255',
             'num_cel_2docontacto' => 'nullable|string|max:20',
             'tipo_lugar' => 'required|string|in:casa,condominio,edificio,escuela',
-            'alcaldia_id' => 'required|integer',
+            'alcaldia_id' => 'required',
             'colonia' => 'nullable|string|max:255',
             'codigo_postal' => 'required|string|max:10',
             'calle' => 'required|string|max:255',

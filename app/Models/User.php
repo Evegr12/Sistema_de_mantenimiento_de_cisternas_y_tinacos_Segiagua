@@ -60,6 +60,9 @@ class User extends Authenticatable
     // Método helper para checar si un usuario tiene un permiso:
     public function hasPermission($permissionName)
     {
+        if($this->role === 'administrador'){
+            return true;
+        }
         return $this->permissions()->where('name', $permissionName)->exists();
     }
 

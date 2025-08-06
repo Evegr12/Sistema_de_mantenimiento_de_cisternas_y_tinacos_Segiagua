@@ -59,7 +59,7 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label">Alcaldía</label>
-                <select name="alcaldia" id="alcaldia" class="form-select" required>
+                <select name="alcaldia_id" id="alcaldia" class="form-select" required>
                     @foreach($alcaldias as $a)
                         <option value="{{ $a->id }}" {{ $reporte->alcaldia_id == $a->id ? 'selected' : '' }}>{{ $a->nombre }}</option>
                     @endforeach

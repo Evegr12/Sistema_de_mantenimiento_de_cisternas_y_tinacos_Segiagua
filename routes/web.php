@@ -19,11 +19,12 @@ use App\Http\Controllers\PermisoController;
 
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
     // Ruta home (después de login, redirige según rol)
-    Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/home', [HomeController::class, 'index'])->middleware('auth')->name('home');
+
 
     // Rutas por roles
     Route::get('/administrador', [AdminController::class, 'index'])->name('admin.home');
-    Route::get('/capturista', fn() => view('auth.home-capturista'))->name('capturista.home');
+    Route::get('/capturista', [HomeController::class, 'index'])->name('capturista.home');
     Route::get('/extractor', fn() => view('auth.home-extractor'))->name('extractor.home');
     Route::get('/limpiador', fn() => view('auth.home-limpiador'))->name('limpiador.home');
     Route::get('/llenador', fn() => view('auth.home-llenador'))->name('llenador.home');
