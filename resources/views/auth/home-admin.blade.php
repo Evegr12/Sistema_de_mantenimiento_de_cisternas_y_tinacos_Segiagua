@@ -38,7 +38,7 @@
             <a href="{{ route('admin.usuarios') }}" class="btn btn-outline-primary">Usuarios registrados</a>
             <a href="{{ route('admin.permisos') }}" class="btn btn-outline-success">Permisos</a>
             <a href="{{route('reportes.create')}}" class="btn btn-outline-warning">Crear reporte</a>
-            <a href="{{route('reportes.store')}}" class="btn btn-outline-danger">Ver reportes</a>
+            <a href="{{route('reportes.index')}}" class="btn btn-outline-danger">Ver reportes</a>
         </div>
 
         <h3 class="text-center mb-4">Tablero de servicios por alcaldía</h3>

@@ -99,12 +99,15 @@
 
     <div class="text-center">
         <a href="{{ route('reportes.edit', $reporte->id) }}" class="btn btn-warning btn-sm me-2">Editar</a>
-        <form action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="btn btn-danger btn-sm me-2">Eliminar</button>
-        </form>
-        <a href="{{ route('reportes.index') }}" class="btn btn-secondary btn-sm">Volver a Reportes</a>
+        @if(auth()->user()->hasPermission('eliminar_reportes'))
+            <form action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger btn-sm me-2">Eliminar</button>
+                <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-primary btn-sm">Asignar proceso</a>
+            </form>
+            <a href="{{ route('reportes.index') }}" class="btn btn-secondary btn-sm">Volver a Reportes</a>
+        @endif
     </div>
 </div>
 @endsection

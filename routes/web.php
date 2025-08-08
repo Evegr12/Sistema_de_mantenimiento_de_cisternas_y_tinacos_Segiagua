@@ -23,44 +23,54 @@ use App\Http\Controllers\PermisoController;
 
 
     // Rutas por roles
+    //administrador
     Route::get('/administrador', [AdminController::class, 'index'])->name('admin.home');
-    Route::get('/capturista', [HomeController::class, 'index'])->name('capturista.home');
-    Route::get('/extractor', fn() => view('auth.home-extractor'))->name('extractor.home');
-    Route::get('/limpiador', fn() => view('auth.home-limpiador'))->name('limpiador.home');
-    Route::get('/llenador', fn() => view('auth.home-llenador'))->name('llenador.home');
-
-    Route::middleware(['auth'])->group(function () {
-        Route::resource('reportes', ReporteController::class);
-    });
-
-    Route::get('/reportes/create', [ReporteController::class, 'create'])->name('reportes.create');
-    Route::post('/reportes', [ReporteController::class, 'store'])->name('reportes.store');
-    Route::post('/reportes/{id}', [ReporteController::class, 'show'])->name('reportes.show');
-    Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
-    Route::get('/reportes/{id}/edit', [ReporteController::class, 'edit'])->name('reportes.edit');
-    Route::put('/reportes/{id}', [ReporteController::class, 'update'])->name('reportes.update');
-    Route::put('/reportes/{id}', [ReporteController::class, 'destroy'])->name('reportes.delete');
-    //Route::get('/test', fn() => view('auth.test'))->name('test');
-    Route::get('/colonias/{alcaldia}', [ReporteController::class, 'colonias']);
-    Route::get('/reportes/alcaldia/{id}', [ReporteController::class, 'porAlcaldia'])->name('reportes.porAlcaldia');
-
-
-    Route::prefix('admin')->middleware('auth')->group(function () {
+    Route::delete('/reportes/{id}', [ReporteController::class, 'destroy'])->name('reportes.delete');
+    
+    Route::prefix('administrador')->middleware('auth')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('admin.usuarios');
         Route::get('/permisos', [PermisoController::class, 'index'])->name('admin.permisos');
         Route::get('/permisos/{user}/edit', [PermisoController::class, 'edit'])->name('admin.permisos.edit');
-    Route::put('/permisos/{user}', [PermisoController::class, 'update'])->name('admin.permisos.update');
-
+        Route::put('/permisos/{user}', [PermisoController::class, 'update'])->name('admin.permisos.update');
     });
 
     Route::middleware(['auth'])->group(function () {
-    Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
-    Route::get('/usuarios/create', [UsuarioController::class, 'create'])->name('usuarios.create');
-    Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
-    Route::get('/usuarios/{user}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
-    Route::put('/usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
-    Route::delete('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::get('/usuarios/create', [UsuarioController::class, 'create'])->name('usuarios.create');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::get('/usuarios/{user}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+        Route::put('/usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::delete('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
     });
+
+    Route::get('/procesos/asignar/{reporte}', [ProcesoController::class, 'formularioAsignar'])->name('asignar.extraccion');
+    Route::post('/procesos/asignar', [ProcesoController::class, 'asignar'])->name('procesos.guardarAsignacion');
+
+    //capturista
+    Route::get('/capturista', [HomeController::class, 'index'])->name('capturista.home');
+    Route::get('/reportes/create', [ReporteController::class, 'create'])->name('reportes.create');
+    Route::post('/reportes', [ReporteController::class, 'store'])->name('reportes.store');
+    Route::get('/reportes/{id}', [ReporteController::class, 'show'])->name('reportes.show');
+    Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+    Route::get('/reportes/{id}/edit', [ReporteController::class, 'edit'])->name('reportes.edit');
+    Route::put('/reportes/{id}', [ReporteController::class, 'update'])->name('reportes.update');
+
+    // Extractor
+    Route::get('/extractor', [HomeController::class, 'homeExtractor'])->name('extractor.home');
+    Route::post('/extractor/extraccion/{id}/completar', [ExtractorController::class, 'marcarExtraccion'])->name('extractor.marcarExtraccion');
+
+    // Limpiador
+    Route::get('/limpiador', [HomeController::class, 'homeLimpiador'])->name('limpiador.home');
+    Route::post('/limpiador/limpieza/{id}', [HomeController::class, 'marcarLimpieza'])->name('limpiador.marcarLimpieza');
+
+    // Llenador
+    Route::get('/llenador', [HomeController::class, 'homeLlenador'])->name('llenador.home');
+    Route::post('/llenador/llenado/{id}', [HomeController::class, 'marcarLlenado'])->name('llenador.marcarLlenado');
+
+
+    //Route::get('/test', fn() => view('auth.test'))->name('test');
+    Route::get('/colonias/{alcaldia}', [ReporteController::class, 'colonias']);
+    Route::get('/reportes/alcaldia/{id}', [ReporteController::class, 'porAlcaldia'])->name('reportes.porAlcaldia');
 
 
 

@@ -32,6 +32,7 @@ class Reporte extends Model
     'requiere_llenado',
     'estatus',
     'descripcion',
+    
 ];
 
     public function alcaldia()
@@ -39,7 +40,10 @@ class Reporte extends Model
         return $this->belongsTo(Alcaldia::class, 'alcaldia_id');
     }
 
-
+    public function colonia()
+    {
+        return $this->belongsTo(Colonia::class, 'colonia');
+    }
 
     // Un reporte tiene muchos procesos
     public function procesos()

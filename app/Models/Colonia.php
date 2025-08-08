@@ -9,7 +9,7 @@ class Colonia extends Model
     //
     public function alcaldia()
     {
-        return $this->belongsTo(Alcaldia::class);
+        return $this->belongsTo(Alcaldia::class, 'alcaldia_id');
     }
 
 }
