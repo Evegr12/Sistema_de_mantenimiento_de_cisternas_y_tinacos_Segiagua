@@ -11,66 +11,77 @@ class ProcesoController extends Controller
 
     public function formularioAsignar(Reporte $reporte)
     {
+        $reporte->load('procesos.usuario');
+        $reporte = Reporte::with('procesos.usuario')->findOrFail($reporte->id);
         $extractores = User::where('role', 'extractor')->get();
-        $limpiadores = User::where('role', 'limpiador')->get();
+        $lavadores = User::where('role', 'limpiador')->get();
         $llenadores = User::where('role', 'llenador')->get();
 
-        return view('procesos.asignar', compact('reporte', 'extractores', 'limpiadores', 'llenadores'));
+         // Carga procesos actuales para este reporte
+        $procesos = $reporte->procesos->keyBy('tipo');
+        return view('procesos.asignar', compact('reporte', 'extractores', 'lavadores', 'llenadores'));
     }
 
-    public function asignar(Request $request){
+    public function asignar(Request $request)
+    {
         $request->validate([
-            'report_id' => 'required|exists:reportes,id',
-            'user_id' => 'required|exists:users,id',
-            'tipo' => 'required|in:vaciado,lavado,llenado',
+            'report_id'  => 'required|exists:reportes,id',
+            'asignado_a' => 'required|exists:users,id',
+            'tipo'       => 'required|in:vaciado,lavado,llenado',
         ]);
 
         $reporteId = $request->report_id;
-        $tipo = $request->tipo; 
-        $usuarioId = $request->user_id;
+        $tipo = $request->tipo;
+        $usuarioId = $request->asignado_a;
 
         // Validar que el usuario tenga el rol correcto según el tipo de proceso
         $usuario = User::findOrFail($usuarioId);
-        if (
-            ($tipo == 'vaciado' && $usuario->role != 'extractor') ||
-            ($tipo == 'lavado' && $usuario->role != 'limpiador') ||
-            ($tipo == 'llenado' && $usuario->role != 'llenador')
-        ) {
+        $rolesPermitidos = [
+            'vaciado' => 'extractor',
+            'lavado'  => 'limpiador',
+            'llenado' => 'llenador',
+        ];
+
+        if (!isset($rolesPermitidos[$tipo]) || $usuario->role !== $rolesPermitidos[$tipo]) {
             return back()->withErrors(['error' => 'El usuario no tiene el rol adecuado para este proceso.']);
         }
 
-        // Validar orden del flujo
-        if ($tipo == 'lavado') {
+        // Validar orden del flujo de procesos
+        if ($tipo === 'lavado') {
             $vaciado = Proceso::where('report_id', $reporteId)
                 ->where('tipo', 'vaciado')
+                ->where('estado', 'completado')
                 ->first();
 
-            if (!$vaciado || $vaciado->estado != 'finalizado') {
+            if (!$vaciado) {
                 return back()->withErrors(['error' => 'Debe finalizar el vaciado antes de asignar el lavado.']);
             }
         }
 
-        if ($tipo == 'llenado') {
+        if ($tipo === 'llenado') {
             $lavado = Proceso::where('report_id', $reporteId)
                 ->where('tipo', 'lavado')
+                ->where('estado', 'completado')
                 ->first();
 
-            if (!$lavado || $lavado->estado != 'finalizado') {
+            if (!$lavado) {
                 return back()->withErrors(['error' => 'Debe finalizar el lavado antes de asignar el llenado.']);
             }
         }
 
         // Crear el proceso
         Proceso::create([
-            'report_id' => $reporteId,
-            'user_id' => $usuarioId,
-            'tipo' => $tipo,
-            'estado' => 'pendiente',
-            'fecha_hora_asignacion' => now()
+            'report_id'            => $reporteId,
+            'asignado_a'           => $usuarioId,
+            'tipo'                 => $tipo,
+            'estado'               => 'pendiente',
+            'fecha_hora_asignacion'=> now(),
+            'completado_por'       => null, // Se llena cuando se completa
         ]);
 
         return redirect()->route('reportes.index')->with('success', 'Proceso asignado correctamente.');
     }
+
 
 
     /**

@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\PermisoController;
+use App\Http\Controllers\LimpiadorController;
 
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
@@ -44,7 +45,7 @@ use App\Http\Controllers\PermisoController;
     });
 
     Route::get('/procesos/asignar/{reporte}', [ProcesoController::class, 'formularioAsignar'])->name('asignar.extraccion');
-    Route::post('/procesos/asignar', [ProcesoController::class, 'asignar'])->name('procesos.guardarAsignacion');
+    Route::post('/procesos/asignar', [ProcesoController::class, 'asignar'])->name('procesos.asignarProceso');
 
     //capturista
     Route::get('/capturista', [HomeController::class, 'index'])->name('capturista.home');
@@ -61,11 +62,11 @@ use App\Http\Controllers\PermisoController;
 
     // Limpiador
     Route::get('/limpiador', [HomeController::class, 'homeLimpiador'])->name('limpiador.home');
-    Route::post('/limpiador/limpieza/{id}', [HomeController::class, 'marcarLimpieza'])->name('limpiador.marcarLimpieza');
+    Route::post('/limpiador/lavado/{id}', [LimpiadorController::class, 'marcarLimpieza'])->name('limpiador.marcarLavado');
 
     // Llenador
     Route::get('/llenador', [HomeController::class, 'homeLlenador'])->name('llenador.home');
-    Route::post('/llenador/llenado/{id}', [HomeController::class, 'marcarLlenado'])->name('llenador.marcarLlenado');
+    Route::post('/llenador/llenado/{id}', [LlenadorController::class, 'marcarLlenado'])->name('llenador.marcarLlenado');
 
 
     //Route::get('/test', fn() => view('auth.test'))->name('test');

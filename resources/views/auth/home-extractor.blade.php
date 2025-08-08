@@ -22,7 +22,7 @@
                     <tr>
                         <td>{{ $proceso->reporte->id }}</td>
                         <td>{{ $proceso->reporte->nombre_solicitante }}</td>
-                        <td>{{ $proceso->alcaldia_nombre }},  {{ $proceso->colonia_nombre ?? 'Sin colonia' }}</td>
+                        <td>{{ $proceso->alcaldia_nombre }},  {{ $proceso->colonia_nombre}}</td>
                         <td>
                             @if($proceso->completado)
                                 <span class="badge bg-success">Extracción realizada</span>

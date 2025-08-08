@@ -46,20 +46,66 @@ class HomeController extends Controller
 
         $procesos = Proceso::select(
                 'procesos.*',
-                'reportes.nombre_solicitante',
+                'reportes.alcaldia_id',
+                'reportes.colonia as colonia_id',
                 'alcaldias.nombre as alcaldia_nombre',
                 'colonias.nombre as colonia_nombre'
             )
             ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
-            ->join('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
-            ->join('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
             ->where('procesos.tipo', 'vaciado')
-            ->where('procesos.user_id', $user->id)
+            ->where('procesos.asignado_a', $user->id)
             ->orderBy('procesos.fecha_hora_asignacion', 'desc')
             ->paginate(10);
 
         return view('auth.home-extractor', compact('procesos'));
     }
+
+    public function homeLimpiador()
+    {
+        $user = Auth::user();
+
+        $procesos = Proceso::select(
+                'procesos.*',
+                'reportes.alcaldia_id',
+                'reportes.colonia as colonia_id',
+                'alcaldias.nombre as alcaldia_nombre',
+                'colonias.nombre as colonia_nombre'
+            )
+            ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
+            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->where('procesos.tipo', 'lavado')
+            ->where('procesos.asignado_a', $user->id)
+            ->orderBy('procesos.fecha_hora_asignacion', 'desc')
+            ->paginate(10);
+
+        return view('auth.home-limpiador', compact('procesos'));
+    }
+
+    public function homeLlenador()
+    {
+        $user = Auth::user();
+
+        $procesos = Proceso::select(
+                'procesos.*',
+                'reportes.alcaldia_id',
+                'reportes.colonia as colonia_id',
+                'alcaldias.nombre as alcaldia_nombre',
+                'colonias.nombre as colonia_nombre'
+            )
+            ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
+            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->where('procesos.tipo', 'llenado')
+            ->where('procesos.asignado_a', $user->id)
+            ->orderBy('procesos.fecha_hora_asignacion', 'desc')
+            ->paginate(10);
+
+        return view('auth.home-llenador', compact('procesos'));
+    }
+
 
 
 }

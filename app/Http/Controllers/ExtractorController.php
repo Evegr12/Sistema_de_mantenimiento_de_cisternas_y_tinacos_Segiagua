@@ -14,12 +14,12 @@ class ExtractorController extends Controller
     public function marcarExtraccion($id) {
         $proceso = Proceso::findOrFail($id);
 
-        if ($proceso->user_id !== Auth::id() || $proceso->tipo !== 'vaciado') {
+        if ($proceso->asignado_a !== Auth::id() || $proceso->tipo !== 'vaciado') {
             return back()->with('error', 'No tienes permiso para marcar este proceso.');
         }
 
         $proceso->update([
-            'completado' => true,
+            'completado' => 1,
             'fecha_hora_finalizacion' => Carbon::now(),
             'completado_por' => Auth::id(),
             'estado' => 'completado'

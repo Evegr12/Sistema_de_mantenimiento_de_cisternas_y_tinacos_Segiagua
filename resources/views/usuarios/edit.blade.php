@@ -13,7 +13,7 @@
         </div>
 
         <div class="mb-3">
-            <label>Correo electrónico</label>
+            <label>Usuario</label>
             <input type="text" name="username" value="{{ $user->username }}" class="form-control" required>
         </div>
 
