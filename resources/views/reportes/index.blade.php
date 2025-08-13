@@ -81,10 +81,16 @@
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                             </form>
-                            <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-primary btn-sm">
-                                Asignar proceso
-                            </a>
-
+                            @if ($reporte->estatus != 'completado')
+                                <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-primary btn-sm">
+                                    Asignar proceso
+                                </a> 
+                            @endif
+                            @if ($reporte->estatus ==='completado')
+                                <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-outline-info btn-sm">
+                                    Ver proceso
+                                </a> 
+                            @endif
                         @endif
                     </td>
                 </tr>

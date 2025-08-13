@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use phpDocumentor\Reflection\Types\Boolean;
 
 class UsuarioController extends Controller
 {
@@ -35,6 +37,7 @@ class UsuarioController extends Controller
             'email' => $request->email,
             'role' => $request->role,
             'password' => Hash::make($request->password),
+            'activate' => 1
         ]);
 
         return redirect()->route('usuarios.index')->with('success', 'Usuario creado correctamente');
@@ -64,8 +67,23 @@ class UsuarioController extends Controller
 
     public function destroy(User $user)
     {
-        $user->delete();
-        return redirect()->route('usuarios.index')->with('success', 'Usuario eliminado');
+        DB::table('users')->where('id', $user->id)->update([
+            'activate' => 0
+        ]);
+        //$user->delete(); en lugar de eliminar se desactiva el usuario
+        return redirect()->route('usuarios.index')->with('success', 'Usuario desactivado');
     }
+
+    public function activate(User $user)
+    {
+        DB::table('users')->where('id', $user->id)->update([
+            'activate' => 1
+        ]);
+
+        return redirect()->route('usuarios.index')
+            ->with('success', 'Usuario activado correctamente');
+    }
+
+
 
 }

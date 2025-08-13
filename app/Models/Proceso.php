@@ -15,6 +15,27 @@ class Proceso extends Model
         'completado_por', 'completado', 'observaciones'
     ];
 
+     protected static function booted()
+    {
+        static::updated(function ($proceso) {
+            if ($proceso->isDirty('estado') && $proceso->estado === 'completado') {
+                $proceso->reporte->actualizarEstatus();
+            }
+        });
+        
+        static::saved(function ($proceso) {
+            if ($proceso->reporte) {
+                $proceso->reporte->actualizarEstatus();
+            }
+        });
+
+        static::deleted(function ($proceso) {
+            if ($proceso->reporte) {
+                $proceso->reporte->actualizarEstatus();
+            }
+        });
+    }
+
     public function reporte()
     {
         return $this->belongsTo(Reporte::class, 'report_id');

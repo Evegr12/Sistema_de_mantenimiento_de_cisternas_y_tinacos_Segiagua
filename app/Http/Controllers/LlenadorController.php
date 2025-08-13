@@ -10,7 +10,7 @@ use Carbon\Carbon;
 
 class LlenadorController extends Controller
 {
-    // Método para marcar extracción realizada
+    // Método para marcar llenado realizado
     public function marcarLlenado($id) {
         $proceso = Proceso::findOrFail($id);
 
@@ -25,6 +25,8 @@ class LlenadorController extends Controller
             'estado' => 'completado'
         ]);
 
+        // Actualiza el estatus general en reporte
+        $proceso->reporte->actualizarEstatus();
         return back()->with('success', 'Proceso de llenado marcado como completado.');
     }
 }

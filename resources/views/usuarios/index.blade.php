@@ -16,6 +16,7 @@
                 <th>Email</th>
                 <th>Rol</th>
                 <th>Acciones</th>
+                <th>Estado</th>
             </tr>
         </thead>
         <tbody>
@@ -27,12 +28,30 @@
                     <td>
                         <a href="{{ route('usuarios.edit', $usuario->id) }}" class="btn btn-sm btn-warning">Editar</a>
 
-                        <form action="{{ route('usuarios.destroy', $usuario->id) }}" method="POST" class="d-inline"
-                              onsubmit="return confirm('¿Estás seguro de eliminar este usuario?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Eliminar</button>
-                        </form>
+                        @if($usuario->activate)
+                            {{-- Botón para desactivar --}}
+                            <form action="{{ route('usuarios.destroy', $usuario->id) }}" method="POST" class="d-inline"
+                                onsubmit="return confirm('¿Estás seguro de desactivar este usuario?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-sm btn-danger">Desactivar</button>
+                            </form>
+                        @else
+                            {{-- Botón para activar --}}
+                            <form action="{{ route('usuarios.activate', $usuario->id) }}" method="POST" class="d-inline"
+                                onsubmit="return confirm('¿Estás seguro de activar este usuario?')">
+                                @csrf
+                                @method('PATCH')
+                                <button class="btn btn-sm btn-success">Activar</button>
+                            </form>
+                        @endif
+                    </td>
+                    <td>
+                        @if($usuario->activate)
+                            <span class="badge bg-success">Activo</span>
+                        @else
+                            <span class="badge bg-secondary">Inactivo</span>
+                        @endif
                     </td>
                 </tr>
             @endforeach

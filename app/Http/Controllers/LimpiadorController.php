@@ -25,6 +25,9 @@ class LimpiadorController extends Controller
             'estado' => 'completado'
         ]);
 
+        // Actualiza el estatus general en reporte
+        $proceso->reporte->actualizarEstatus();
+
         return back()->with('success', 'Proceso de lavado marcado como completado.');
     }
 }

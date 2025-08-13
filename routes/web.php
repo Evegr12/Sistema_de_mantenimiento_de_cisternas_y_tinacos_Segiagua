@@ -42,6 +42,8 @@ use App\Http\Controllers\LimpiadorController;
         Route::get('/usuarios/{user}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
         Route::put('/usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::delete('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
+        // Ruta para activar usuario
+        Route::patch('/usuarios/{user}/activar', [UsuarioController::class, 'activate'])->name('usuarios.activate');
     });
 
     Route::get('/procesos/asignar/{reporte}', [ProcesoController::class, 'formularioAsignar'])->name('asignar.extraccion');
@@ -59,6 +61,7 @@ use App\Http\Controllers\LimpiadorController;
     // Extractor
     Route::get('/extractor', [HomeController::class, 'homeExtractor'])->name('extractor.home');
     Route::post('/extractor/extraccion/{id}/completar', [ExtractorController::class, 'marcarExtraccion'])->name('extractor.marcarExtraccion');
+    Route::get('/proceso/{id}', [ProcesoController::class, 'show'])->name('procesos.show');
 
     // Limpiador
     Route::get('/limpiador', [HomeController::class, 'homeLimpiador'])->name('limpiador.home');

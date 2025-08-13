@@ -50,7 +50,7 @@
                         <div class="card-body">
                             <h5 class="card-title">{{ $item->alcaldia }}</h5>
                             <p class="card-text">
-                                <strong>Total de procesos:</strong> {{ $item->total }}
+                                <strong>Total de reportes:</strong> {{ $item->total }}
                             </p>
                             <div class="d-flex flex-column gap-1">
                                 <span class="badge-custom-success text-dark">Completados: {{ $item->completados }}</span>

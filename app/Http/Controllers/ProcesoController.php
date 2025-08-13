@@ -69,18 +69,38 @@ class ProcesoController extends Controller
             }
         }
 
-        // Crear el proceso
-        Proceso::create([
-            'report_id'            => $reporteId,
-            'asignado_a'           => $usuarioId,
-            'tipo'                 => $tipo,
-            'estado'               => 'pendiente',
-            'fecha_hora_asignacion'=> now(),
-            'completado_por'       => null, // Se llena cuando se completa
-        ]);
+        // Buscar si ya existe un proceso de este tipo para este reporte
+        $proceso = Proceso::where('report_id', $reporteId)
+            ->where('tipo', $tipo)
+            ->first();
+
+        if ($proceso) {
+            // Actualizar proceso existente
+            $proceso->update([
+                'asignado_a' => $usuarioId,
+                'estado' => 'en_proceso',
+                'fecha_hora_asignacion' => now(),
+                'completado_por' => null,
+            ]);
+        } else {
+            // Crear nuevo proceso si no existe
+            $proceso = Proceso::create([
+                'report_id' => $reporteId,
+                'asignado_a' => $usuarioId,
+                'tipo' => $tipo,
+                'estado' => 'en_proceso',
+                'fecha_hora_asignacion' => now(),
+                'completado_por' => null,
+            ]);
+        }
+
+        // Actualizar estatus general del reporte
+        $reporte = $proceso->reporte;  
+        $reporte->actualizarEstatus();
 
         return redirect()->route('reportes.index')->with('success', 'Proceso asignado correctamente.');
     }
+
 
 
 
@@ -111,10 +131,39 @@ class ProcesoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    // En el controlador
+    public function show($reportId)
     {
-        //
+        $proceso = Proceso::select(
+            'procesos.*',
+            'reportes.nombre_solicitante',
+            'reportes.calle',
+            'reportes.num_ext',
+            'reportes.colonia as colonia_id',
+            'reportes.alcaldia_id',
+            'reportes.codigo_postal',
+            'alcaldias.nombre as alcaldia_nombre',
+            'colonias.nombre as colonia_nombre'
+        )
+        ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
+        ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+        ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+        ->where('procesos.report_id', $reportId)
+        ->where('procesos.tipo', 'vaciado')
+        ->firstOrFail();
+
+        // Convertir fechas a Carbon
+        if ($proceso->fecha_hora_asignacion) {
+            $proceso->fecha_hora_asignacion = \Carbon\Carbon::parse($proceso->fecha_hora_asignacion);
+        }
+        if ($proceso->fecha_hora_finalizacion) {
+            $proceso->fecha_hora_finalizacion = \Carbon\Carbon::parse($proceso->fecha_hora_finalizacion);
+        }
+
+        return view('procesos.show', compact('proceso'));
     }
+
+
 
     /**
      * Show the form for editing the specified resource.

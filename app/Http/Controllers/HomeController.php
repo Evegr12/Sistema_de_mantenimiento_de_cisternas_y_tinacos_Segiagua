@@ -106,6 +106,8 @@ class HomeController extends Controller
         return view('auth.home-llenador', compact('procesos'));
     }
 
+    
+
 
 
 }
