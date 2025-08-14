@@ -12,16 +12,24 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\PermisoController;
 use App\Http\Controllers\LimpiadorController;
+use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\ConfiguracionController;
 
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+    
     Route::get('/register', [RegisterController::class, 'show'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
 
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
     // Ruta home (después de login, redirige según rol)
     Route::get('/home', [HomeController::class, 'index'])->middleware('auth')->name('home');
+    
+    Route::get('/perfil', [PerfilController::class, 'index'])->name('perfil');
+    Route::post('/perfil/actualizar', [PerfilController::class, 'update'])->name('perfil.update')->middleware('auth');
 
+    Route::get('/configuracion', [ConfiguracionController::class, 'index'])->name('configuracion');
+    Route::post('/configuracion/actualizar', [ConfiguracionController::class, 'update'])->name('configuracion.update')->middleware('auth');
 
     // Rutas por roles
     //administrador
@@ -31,7 +39,7 @@ use App\Http\Controllers\LimpiadorController;
     Route::prefix('administrador')->middleware('auth')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('admin.usuarios');
         Route::get('/permisos', [PermisoController::class, 'index'])->name('admin.permisos');
-        Route::get('/permisos/{user}/edit', [PermisoController::class, 'edit'])->name('admin.permisos.edit');
+        //Route::get('/permisos/{user}/edit', [PermisoController::class, 'edit'])->name('admin.permisos.edit');
         Route::put('/permisos/{user}', [PermisoController::class, 'update'])->name('admin.permisos.update');
     });
 

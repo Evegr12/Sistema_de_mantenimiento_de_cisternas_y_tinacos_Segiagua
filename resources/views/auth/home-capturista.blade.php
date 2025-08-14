@@ -26,7 +26,7 @@
                 @foreach($ultimosReportes as $reporte)
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
-                            <strong>ID: {{ $reporte->id }}</strong><br>
+                            <strong>Folio: {{ $reporte->folio }}</strong><br>
                             <span>Solicitante: {{ $reporte->nombre_solicitante }}</span>
                         </div>
                         <small class="text-muted">{{ $reporte->created_at->format('d/m/Y H:i') }}</small>

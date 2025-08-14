@@ -4,7 +4,7 @@
     <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
 </div>
 <div class="container mt-4" style="max-width: 900px;">
-    <h4 class="mb-3">Editar Reporte:  {{ $reporte->id }} </h4>
+    <h5 class="mb-3">Editar Reporte:  {{ $reporte->folio }} </h5>
 
     <form method="POST" action="{{ route('reportes.update', $reporte->id) }}">
         @csrf

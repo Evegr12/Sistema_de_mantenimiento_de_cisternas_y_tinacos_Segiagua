@@ -13,7 +13,7 @@
         <div class="row g-2 align-items-center">
             {{-- ID --}}
             <div class="col-auto">
-                <label for="reporte_id" class="col-form-label">ID del reporte:</label>
+                <label for="reporte_id" class="col-form-label">Folio reporte:</label>
             </div>
             <div class="col-auto">
                 <input type="text" name="reporte_id" id="reporte_id" class="form-control" value="{{ request('reporte_id') }}">
@@ -58,7 +58,7 @@
     <table class="table table-bordered table-striped">
         <thead>
             <tr>
-                <th>ID</th>
+                <th>Folio</th>
                 <th>Solicitante</th>
                 <th>Alcaldía</th>
                 <th>Estatus</th>
@@ -68,7 +68,7 @@
         <tbody>
             @forelse ($reportes as $reporte)
                 <tr>
-                    <td>{{ $reporte->id }}</td>
+                    <td>{{ $reporte->folio }}</td>
                     <td>{{ $reporte->nombre_solicitante }}</td>
                     <td>{{ $reporte->alcaldia->nombre ?? 'Sin alcaldía' }}</td>
                     <td>{{ $reporte->estatus }}</td>

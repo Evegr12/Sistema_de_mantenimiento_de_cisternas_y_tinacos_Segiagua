@@ -48,9 +48,9 @@
                 <div class="col-md-4">
                     <div class="card mb-3 shadow" onclick="window.location='{{ route('reportes.porAlcaldia', $item->id_alcaldia) }}'" style="cursor:pointer;">
                         <div class="card-body">
-                            <h5 class="card-title">{{ $item->alcaldia }}</h5>
+                            <center><h5 class="card-title">{{ $item->alcaldia }}</h5></center>
                             <p class="card-text">
-                                <strong>Total de reportes:</strong> {{ $item->total }}
+                                <center><strong>Total de reportes:</strong> {{ $item->total }}</center>
                             </p>
                             <div class="d-flex flex-column gap-1">
                                 <span class="badge-custom-success text-dark">Completados: {{ $item->completados }}</span>

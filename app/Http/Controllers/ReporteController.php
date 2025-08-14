@@ -24,7 +24,7 @@ class ReporteController extends Controller
 
         // Filtro por ID del reporte
         if ($request->filled('reporte_id')) {
-            $query->where('id', $request->reporte_id);
+            $query->where('folio', $request->reporte_id);
         }
 
         // Filtro por alcaldía
@@ -62,10 +62,8 @@ class ReporteController extends Controller
 
     }
 
-    public function store(Request $request)// guarda los reportes
+    public function store(Request $request)
     {
-        //dd($request->all());
-
         $data = $request->validate([
             'organismo' => 'required|string',
             'nombre_solicitante' => 'required|string',
@@ -91,50 +89,39 @@ class ReporteController extends Controller
             'descripcion' => 'nullable|string'
         ]);
 
-        $data['organismo'] = $data['organismo'] ?? 'SACMEX';
-        
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Debe iniciar sesión para registrar un reporte.');
-        }
-
-        // creando reporte
         $user = Auth::user();
 
         $reporte = new Reporte($request->all());
-        $reporte->user_id = $user->id; // capturista actual
-        //$reporte->nombre_capturista = $user->nombre;
+        $reporte->user_id = $user->id;
         $reporte->organismo = 'SACMEX';
         $reporte->extraccion = $request->has('extraccion');
         $reporte->lavado = $request->has('lavado');
         $reporte->llenado = $request->has('llenado');
         $reporte->save();
 
-        
-        //creando proceso relacionado
-        $tipos = [];
+        // Generar folio y guardar
+        $numero = $reporte->id; // el ID que ya tiene después de guardar
+        $reporte->folio = 'SEGIAGUA-' . date('Ymd') . '-' . str_pad($numero, 4, '0', STR_PAD_LEFT);
+        $reporte->save(); // actualizar el folio en la base de datos
 
-        if ($reporte->extraccion) {
-            $tipos[] = 'vaciado'; // suponiendo que "extraccion" se relaciona con 'vaciado'
-        }
-        if ($reporte->lavado) {
-            $tipos[] = 'lavado';
-        }
-        if ($reporte->llenado) {
-            $tipos[] = 'llenado';
-        }
-        
+        // Crear procesos relacionados
+        $tipos = [];
+        if ($reporte->extraccion) $tipos[] = 'vaciado';
+        if ($reporte->lavado) $tipos[] = 'lavado';
+        if ($reporte->llenado) $tipos[] = 'llenado';
+
         foreach ($tipos as $tipo) {
             $proceso = new Proceso();
             $proceso->report_id = $reporte->id;
             $proceso->tipo = $tipo;
-            $proceso->user_id = Auth::id();
-            $proceso->organismo = $reporte->organismo ?? 'SACMEX';
+            $proceso->user_id = $user->id;
+            $proceso->organismo = $reporte->organismo;
             $proceso->estado = 'pendiente';
             $proceso->completado = 0;
             $proceso->save();
         }
-        // Redirigir a la lista de reportes con un mensaje de éxito
-        return view('reportes.show',compact('reporte'));
+
+        return view('reportes.show', compact('reporte'));
     }
 
     public function show(string $id)
@@ -250,12 +237,47 @@ class ReporteController extends Controller
         return response()->json($colonias);
     }
 
-    public function porAlcaldia($id)
+    public function porAlcaldia($id, Request $request)
     {
         $alcaldia = Alcaldia::findOrFail($id);
-        $reportes = Reporte::where('alcaldia_id', $id)->paginate(10); 
-        return view('reportes.por-alcaldia', compact('reportes', 'alcaldia'));
+
+        // Colonias de la alcaldía
+        $colonias = DB::table('colonias')
+            ->where('alcaldia_id', $id)
+            ->select('id', 'nombre', 'codigo_postal')
+            ->get();
+
+        // Consulta base con join a colonias para traer el nombre
+        $query = DB::table('reportes')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->leftJoin('users', 'reportes.user_id', '=', 'users.id')
+            ->select(
+                'reportes.*',
+                'colonias.nombre as nombre_colonia',
+                'users.name as nombre_capturista'
+            )
+            ->where('reportes.alcaldia_id', $id);
+
+        // Filtro por ID del reporte
+        if ($request->filled('folio')) {
+            $query->where('reportes.folio', $request->folio);
+        }
+
+        // Filtro por colonia
+        if ($request->filled('colonia')) {
+            $query->where('reportes.colonia', $request->colonia);
+        }
+
+        // Filtro por estatus
+        if ($request->filled('estatus')) {
+            $query->where('reportes.estatus', $request->estatus);
+        }
+
+        $reportes = $query->paginate(10);
+
+        return view('reportes.por-alcaldia', compact('reportes', 'alcaldia', 'colonias'));
     }
+
     
 }
 

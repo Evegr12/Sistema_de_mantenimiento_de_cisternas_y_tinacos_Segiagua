@@ -44,7 +44,16 @@ class Reporte extends Model
 
     public function colonia()
     {
-        return $this->belongsTo(Colonia::class, 'colonia');
+        return $this->belongsTo(Colonia::class, 'colonia', 'id');
+    }
+
+     public function generarFolio()
+    {
+        if (!$this->folio) {
+            $numero = str_pad($this->id, 4, '0', STR_PAD_LEFT);
+            $this->folio = 'SEGIAGUA-' . $this->created_at->format('Ymd') . '-' . $numero;
+            $this->save();
+        }
     }
 
     // Un reporte tiene muchos procesos

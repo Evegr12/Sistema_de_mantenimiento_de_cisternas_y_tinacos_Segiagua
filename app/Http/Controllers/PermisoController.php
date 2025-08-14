@@ -25,6 +25,9 @@ class PermisoController extends Controller
     // Actualizar permisos asignados a usuario
     public function update(Request $request, User $user)
     {
+        $request->validate([
+            'permissions' => 'array'
+        ]);
         $user->permissions()->sync($request->input('permissions', []));
         return redirect()->route('admin.permisos')->with('success', 'Permisos actualizados');
     }

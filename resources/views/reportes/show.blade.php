@@ -7,7 +7,7 @@
 <div class="container mt-4" style="max-width: 800px;">
     @csrf
     <div class="card mb-3">
-        <div class="card-header fw-bold">Reporte #{{ $reporte->id }}</div>
+        <div class="card-header fw-bold">Reporte {{ $reporte->folio }}</div>
         <div class="card-body">
             <div class="row mb-2">
                 <div class="col-md-6"><strong>Organismo:</strong> {{ $reporte->organismo }}</div>

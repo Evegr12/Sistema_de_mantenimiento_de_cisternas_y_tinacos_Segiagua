@@ -46,16 +46,16 @@
             {{ auth()->user()->name ?? auth()->user()->username }}
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li><a class="dropdown-item" href="#">Perfil</a></li>
-            <li><a class="dropdown-item" href="#">Configuración</a></li>
+            <li><a class="dropdown-item" href="{{ route('perfil') }}">Perfil</a></li>
+            <li><a class="dropdown-item" href="{{ route('configuracion') }}">Configuración</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>
-              <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="dropdown-item">Cerrar sesión</button>
-              </form>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                </form>
             </li>
-          </ul>
+        </ul>
         </li>
         @endauth
       </ul>

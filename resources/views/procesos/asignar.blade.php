@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container">
-    <h1>Asignar procesos al reporte #{{ $reporte->id }}</h1>
+    <h4>Asignar procesos al reporte #{{ $reporte->folio }}</h4>
 
     @php
         $procesos = $reporte->procesos->keyBy('tipo');

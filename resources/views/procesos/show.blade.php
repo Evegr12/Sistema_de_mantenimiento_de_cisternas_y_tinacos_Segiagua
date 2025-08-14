@@ -6,7 +6,7 @@
     <div class="card mt-3">
         <div class="card-header">Información del Reporte</div>
         <div class="card-body">
-            <p><strong>ID Reporte:</strong> {{ $proceso->reporte->id}}</p>
+            <p><strong>Reporte:</strong> {{ $proceso->reporte->folio}}</p>
             <p><strong>Solicitante:</strong> {{ $proceso->nombre_solicitante }}</p>
             <p><strong>Dirección:</strong> 
                 {{ $proceso->calle }}, {{ $proceso->num_ext }},<br>

@@ -1,9 +1,13 @@
 @extends('layouts.app-master')
 
 @section('content')
-    <h5 class="mb-3">Hola, {{ auth()->user()->name ?? auth()->user()->username }}</h5>
-    <p>Rol: <b>{{ ucfirst(auth()->user()->role) }}</b></p>
-
+    <h2 class="mb-4">¡Bienvenido!</h2>
+    <div class="mb-4">
+        <p>
+            <strong>Rol:</strong> {{ auth()->user()->role }} <br>
+            <strong>{{ auth()->user()->name ?? auth()->user()->username }}</strong>
+        </p>
+    </div><br>
     <h5 class="mt-4">Procesos asignados de extracción (vaciado)</h5>
 
     @if($procesos->count())
@@ -21,7 +25,7 @@
                 <tbody>
                     @foreach($procesos as $proceso)
                         <tr>
-                            <td>{{ $proceso->reporte->id }}</td>
+                            <td>{{ $proceso->reporte->folio }}</td>
                             <td>{{ $proceso->reporte->nombre_solicitante }}</td>
                             <td>{{ $proceso->alcaldia_nombre }}, {{ $proceso->colonia_nombre }}</td>
                             <td>
