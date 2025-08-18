@@ -15,7 +15,7 @@
             <table class="table table-hover align-middle">
                 <thead>
                     <tr>
-                        <th>ID Reporte</th>
+                        <th>Reporte</th>
                         <th>Solicitante</th>
                         <th>Dirección</th>
                         <th>Estado extracción</th>
@@ -25,6 +25,7 @@
                 <tbody>
                     @foreach($procesos as $proceso)
                         <tr>
+
                             <td>{{ $proceso->reporte->folio }}</td>
                             <td>{{ $proceso->reporte->nombre_solicitante }}</td>
                             <td>{{ $proceso->alcaldia_nombre }}, {{ $proceso->colonia_nombre }}</td>
@@ -78,7 +79,7 @@
                                     </div>
                                 @else
                                     <!-- Botón para ver detalles -->
-                                    <a href="{{ route('procesos.show', $proceso->reporte->id) }}" class="btn btn-outline-info btn-sm">
+                                    <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
                                 @endif

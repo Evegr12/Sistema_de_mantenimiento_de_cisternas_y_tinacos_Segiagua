@@ -19,7 +19,7 @@ class ExtractorController extends Controller
             return back()->with('error', 'No tienes permiso para marcar este proceso.');
         }
 
-         $request->validate([
+        $request->validate([
             'placa_pipa' => 'required|string|max:50',
             'metros_manguera' => 'required|integer|min:1',
             'observaciones' => 'nullable|string|max:500',

@@ -69,7 +69,7 @@ use App\Http\Controllers\ConfiguracionController;
     // Extractor
     Route::get('/extractor', [HomeController::class, 'homeExtractor'])->name('extractor.home');
     Route::post('/extractor/extraccion/{id}/completar', [ExtractorController::class, 'marcarExtraccion'])->name('extractor.marcarExtraccion');
-    Route::get('/proceso/{id}', [ProcesoController::class, 'show'])->name('procesos.show');
+    Route::get('/procesos/{id}', [ProcesoController::class, 'show'])->name('procesos.show');
 
     // Limpiador
     Route::get('/limpiador', [HomeController::class, 'homeLimpiador'])->name('limpiador.home');

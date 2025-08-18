@@ -10,10 +10,10 @@
         $requiereLavado = $reporte->lavado;
         $requiereLlenado = $reporte->llenado;
     @endphp
-
+    <center>
     {{-- Proceso de Vaciado --}}
     @if($requiereVaciado)
-    <div class="card mb-4">
+    <div class="card mb-4" style="max-width: 350px; display: inline-grid; gap:10px; padding: 5px; margin:5px; align-content:center; flex: 1 1 350px;">
         <div class="card-header bg-primary text-white">
             Proceso de Vaciado
         </div>
@@ -23,6 +23,14 @@
                 <p><strong>Fecha de asignación:</strong> {{ $procesos['vaciado']->fecha_hora_asignacion }}</p>
                 <p><strong>Estado:</strong> {{ ucfirst($procesos['vaciado']->estado) }}</p>
                 <p><strong>Fecha de finalización:</strong> {{ $procesos['vaciado']->fecha_hora_finalizacion }}</p>
+
+                {{-- Nuevos campos del formulario llenados por el extractor --}}
+                @if($procesos['vaciado']->placa_pipa || $procesos['vaciado']->metros_manguera || $procesos['vaciado']->observaciones)
+                    <hr>
+                    <p><strong>Placa de la pipa:</strong> {{ $procesos['vaciado']->placa_pipa ?? 'No registrado' }}</p>
+                    <p><strong>Metros de manguera usados:</strong> {{ $procesos['vaciado']->metros_manguera ?? 'No registrado' }}</p>
+                    <p><strong>Observaciones:</strong> {{ $procesos['vaciado']->observaciones ?? 'Sin observaciones' }}</p>
+                @endif
             @else
                 <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                     @csrf
@@ -48,7 +56,7 @@
     {{-- Proceso de Lavado --}}
     @if($requiereLavado)
         @if(!$requiereVaciado || (isset($procesos['vaciado']) && $procesos['vaciado']->estado === 'completado'))
-            <div class="card mb-4">
+            <div class="card mb-4" style="max-width: 350px; display: inline-grid; padding: 5px; margin:5px; flex: 1 1 350px; min-height: 350px">
                 <div class="card-header bg-success text-white">
                     Proceso de Lavado
                 </div>
@@ -58,6 +66,14 @@
                         <p><strong>Fecha de asignación:</strong> {{ $procesos['lavado']->fecha_hora_asignacion }}</p>
                         <p><strong>Estado:</strong> {{ ucfirst($procesos['lavado']->estado) }}</p>
                         <p><strong>Fecha de finalización:</strong> {{ $procesos['lavado']->fecha_hora_finalizacion }}</p>
+                        
+                        {{-- Nuevos campos del formulario llenados por el limpiador --}}
+                        @if($procesos['lavado']->placa_pipa || $procesos['lavado']->metros_manguera || $procesos['lavado']->observaciones)
+                            <hr>
+                            <p><strong>Placa de la pipa:</strong> {{ $procesos['lavado']->placa_pipa ?? 'No registrado' }}</p>
+                            <p><strong>Metros de manguera usados:</strong> {{ $procesos['lavado']->metros_manguera ?? 'No registrado' }}</p>
+                            <p><strong>Observaciones:</strong> {{ $procesos['lavado']->observaciones ?? 'Sin observaciones' }}</p>
+                        @endif
                     @else
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
@@ -99,7 +115,7 @@
         @endphp
 
         @if($previoCompletado)
-            <div class="card mb-4">
+            <div class="card mb-4" style="max-width: 350px; display: inline-grid; padding: 5px; margin:5px; flex: 1 1 350px; min-height: 350px">
                 <div class="card-header bg-warning">
                     Proceso de Llenado
                 </div>
@@ -109,6 +125,14 @@
                         <p><strong>Fecha de asignación:</strong> {{ $procesos['llenado']->fecha_hora_asignacion }}</p>
                         <p><strong>Estado:</strong> {{ ucfirst($procesos['llenado']->estado) }}</p>
                         <p><strong>Fecha de finalización:</strong> {{ $procesos['llenado']->fecha_hora_finalizacion }}</p>
+                        
+                        {{-- Nuevos campos del formulario llenados por el llenador --}}
+                        @if($procesos['llenado']->placa_pipa || $procesos['llenado']->metros_manguera || $procesos['llenado']->observaciones)
+                            <hr>
+                            <p><strong>Placa de la pipa:</strong> {{ $procesos['llenado']->placa_pipa ?? 'No registrado' }}</p>
+                            <p><strong>Metros de manguera usados:</strong> {{ $procesos['llenado']->metros_manguera ?? 'No registrado' }}</p>
+                            <p><strong>Observaciones:</strong> {{ $procesos['llenado']->observaciones ?? 'Sin observaciones' }}</p>
+                        @endif
                     @else
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
@@ -139,6 +163,6 @@
             </p>
         @endif
     @endif
-
+    </center>
 </div>
 @endsection

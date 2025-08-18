@@ -11,14 +11,23 @@ use Carbon\Carbon;
 class LlenadorController extends Controller
 {
     // Método para marcar llenado realizado
-    public function marcarLlenado($id) {
+    public function marcarLlenado($id, Request $request) {
         $proceso = Proceso::findOrFail($id);
 
         if ($proceso->asignado_a !== Auth::id() || $proceso->tipo !== 'llenado') {
             return back()->with('error', 'No tienes permiso para marcar este proceso.');
         }
 
+        $request->validate([
+            'placa_pipa' => 'required|string|max:50',
+            'metros_manguera' => 'required|integer|min:1',
+            'observaciones' => 'nullable|string|max:500',
+        ]);
+
         $proceso->update([
+            'placa_pipa' => $request->placa_pipa,
+            'metros_manguera' => $request->metros_manguera,
+            'observaciones' => $request->observaciones,
             'completado' => 1,
             'fecha_hora_finalizacion' => Carbon::now(),
             'completado_por' => Auth::id(),

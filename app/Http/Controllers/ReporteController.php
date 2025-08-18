@@ -137,9 +137,27 @@ class ReporteController extends Controller
                 'colonias.nombre as nombre_colonia'
             )
             ->where('reportes.id', $id)
-            ->first(); // retorna un objeto en vez de colección
+            ->first();
 
-        return view('reportes.show', compact('id', 'reporte'));
+        $usuarioId = Auth::id();
+        $rol = Auth::user()->rol; // o el campo que uses para el rol
+
+        $procesoQuery = Proceso::with('reporte')
+            ->where('report_id', $id)
+            ->where('user_id', $usuarioId);
+
+        // Filtrar por tipo según el rol del usuario
+        if ($rol === 'llenador') {
+            $procesoQuery->where('tipo', 'llenado');
+        } elseif ($rol === 'extractor') {
+            $procesoQuery->where('tipo', 'extraccion');
+        } elseif ($rol === 'lavador') {
+            $procesoQuery->where('tipo', 'lavado');
+        }
+
+        $proceso = $procesoQuery->firstOrFail();
+
+        return view('reportes.show', compact('id', 'reporte', 'proceso'));
     }
 
     public function edit(string $id)

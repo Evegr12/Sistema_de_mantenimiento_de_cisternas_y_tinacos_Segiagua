@@ -1,9 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
+//use Illuminate\Container\Attributes\Auth;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Proceso;
 use App\Models\Reporte;
 use App\Models\User;
+use Illuminate\Foundation\Auth\User as AuthUser;
 use Illuminate\Http\Request;
 
 class ProcesoController extends Controller
@@ -131,26 +134,37 @@ class ProcesoController extends Controller
     /**
      * Display the specified resource.
      */
-    // En el controlador
-    public function show($reportId)
+    public function show($procesoId)
     {
+        $usuario = Auth::user();
+
+        // Determinar el tipo de proceso según el rol
+        $tipoProceso = match($usuario->role) {
+            'limpiador' => 'lavado',
+            'extractor' => 'vaciado',
+            'llenador' => 'llenado',
+            default => null,
+        };
+
+        // Buscar el proceso exacto del usuario loggeado y del tipo correspondiente
         $proceso = Proceso::select(
-            'procesos.*',
-            'reportes.nombre_solicitante',
-            'reportes.calle',
-            'reportes.num_ext',
-            'reportes.colonia as colonia_id',
-            'reportes.alcaldia_id',
-            'reportes.codigo_postal',
-            'alcaldias.nombre as alcaldia_nombre',
-            'colonias.nombre as colonia_nombre'
-        )
-        ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
-        ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
-        ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
-        ->where('procesos.report_id', $reportId)
-        ->where('procesos.tipo', 'vaciado')
-        ->firstOrFail();
+                'procesos.*',
+                'reportes.nombre_solicitante',
+                'reportes.calle',
+                'reportes.num_ext',
+                'reportes.colonia as colonia_id',
+                'reportes.alcaldia_id',
+                'reportes.codigo_postal',
+                'alcaldias.nombre as alcaldia_nombre',
+                'colonias.nombre as colonia_nombre'
+            )
+            ->join('reportes', 'procesos.report_id', '=', 'reportes.id')
+            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+            ->where('procesos.id', $procesoId)       // ID del proceso
+            ->where('procesos.asignado_a', $usuario->id) // usuario loggeado
+            ->where('procesos.tipo', $tipoProceso)    // según rol
+            ->firstOrFail();
 
         // Convertir fechas a Carbon
         if ($proceso->fecha_hora_asignacion) {
@@ -162,7 +176,6 @@ class ProcesoController extends Controller
 
         return view('procesos.show', compact('proceso'));
     }
-
 
 
     /**

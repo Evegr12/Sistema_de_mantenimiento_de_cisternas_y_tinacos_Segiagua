@@ -51,7 +51,7 @@
                                                     @csrf
                                                     <div class="modal-header">
                                                         <h5 class="modal-title">
-                                                            Finalizar llenado - Reporte #{{ $proceso->reporte->folio }}
+                                                            Finalizar llenado - Reporte #{{ $proceso->reporte->id }}
                                                         </h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                                     </div>
@@ -79,7 +79,7 @@
                                     </div>
                                 @else
                                     <!-- Botón para ver detalles -->
-                                    <a href="{{ route('procesos.show', $proceso->reporte->id) }}" class="btn btn-outline-info btn-sm">
+                                    <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
                                 @endif

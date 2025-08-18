@@ -77,7 +77,7 @@
                                     </div>
                                 @else
                                     <!-- Botón para ver detalles -->
-                                    <a href="{{ route('procesos.show', $proceso->reporte->id) }}" class="btn btn-outline-info btn-sm">
+                                    <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
                                 @endif

@@ -24,13 +24,16 @@ class HomeController extends Controller
         }
 
         if($user->role === 'extractor'){
+            return $this->homeExtractor();
             return view('auth.home-extractor');
         }
 
         if($user->role === 'limpiador'){
+            return $this->homeLimpiador();
             return view('auth.home-limpiador');
         }
         if($user->role === 'llenador'){
+             return $this->homeLlenador();
             return view('auth.home-llenador');
         }
 
