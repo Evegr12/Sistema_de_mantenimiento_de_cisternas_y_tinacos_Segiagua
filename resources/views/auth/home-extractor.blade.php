@@ -30,14 +30,16 @@
                             <td>{{ $proceso->reporte->nombre_solicitante }}</td>
                             <td>{{ $proceso->alcaldia_nombre }}, {{ $proceso->colonia_nombre }}</td>
                             <td>
-                                @if($proceso->completado)
+                                @if($proceso->estado === 'completado')
                                     <span class="badge bg-success">Completado</span>
+                                @elseif($proceso->estado === 'cancelado')
+                                    <span class="badge bg-danger">Cancelado</span>
                                 @else
                                     <span class="badge bg-warning text-dark">Pendiente</span>
                                 @endif
                             </td>
                             <td class="text-center">
-                                @if(!$proceso->completado)
+                                @if($proceso->estado === 'pendiente' || $proceso->estado === 'en_proceso')
                                     <!-- Botón para abrir modal -->
                                     <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#finalizarModal{{ $proceso->id }}">
                                         Finalizar extracción
@@ -77,11 +79,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                @else
+                                @elseif($proceso->estado === 'completado')
                                     <!-- Botón para ver detalles -->
                                     <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
+                                @elseif($proceso->estado === 'cancelado')
+                                    <span class="text-danger">Este proceso fue cancelado</span>
                                 @endif
                             </td>
                         </tr>

@@ -8,6 +8,7 @@ use App\Models\Reporte;
 use App\Models\User;
 use Illuminate\Foundation\Auth\User as AuthUser;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProcesoController extends Controller
 {
@@ -197,10 +198,65 @@ class ProcesoController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function cancelar($id)
     {
-        //
+        // Buscar el proceso
+        $proceso = Proceso::findOrFail($id);
+
+        // Cambiar el estado del proceso
+        $proceso->estado = 'cancelado';
+        $proceso->save();
+
+        // Buscar el reporte al que pertenece este proceso
+        $reporte = Reporte::findOrFail($proceso->report_id);
+
+        // Revisar qué tipo de proceso es y ponerlo en 0
+        if ($proceso->tipo == 'vaciado') {
+            $reporte->extraccion = 0;
+        }
+        if ($proceso->tipo == 'lavado') {
+            $reporte->lavado = 0;
+        }
+        if ($proceso->tipo == 'llenado') {
+            $reporte->llenado = 0;
+        }
+        if($proceso->extraccion == 0 && $proceso->lavado == 0 && $proceso->llenado == 0){
+            $reporte->estatus = 'cancelado';
+        }
+        $reporte->save();
+
+        return redirect()->back()->with('success', 'Proceso cancelado!');
     }
+
+    public function reactivar($id)
+    {
+        $proceso = Proceso::findOrFail($id);
+        $reporte = $proceso->reporte;
+
+        // Si el proceso ya estaba asignado pasa a en_proceso
+        if (!is_null($proceso->asignado_a)) {
+            $proceso->estado = 'en_proceso';
+        } else {
+            // Si no estaba asignado, se conserva como pendiente
+            $proceso->estado = 'pendiente';
+        }
+
+        $proceso->save();
+
+        // Reactivar columna en reportes según el tipo de proceso
+        if ($proceso->tipo === 'vaciado') {
+            $reporte->extraccion = 1;
+        } elseif ($proceso->tipo === 'lavado') {
+            $reporte->lavado = 1;
+        } elseif ($proceso->tipo === 'llenado') {
+            $reporte->llenado = 1;
+        }
+        $reporte->save();
+
+        return redirect()->back()->with('success', 'Proceso reactivado correctamente.');
+    }
+
+
 
     
 }

@@ -1,7 +1,7 @@
 import csv from 'csvtojson';
 import { writeFileSync } from 'fs';
 
-const csvFilePath = './colonias.csv'; // ajusta si está en otra ruta
+const csvFilePath = './colonias.csv';
 
 csv({ delimiter: ';' })
   .fromFile(csvFilePath)

@@ -6,37 +6,61 @@
 
     @php
         $procesos = $reporte->procesos->keyBy('tipo');
+
+        $procesoVaciado = $procesos->get('vaciado');
+        $procesoLavado  = $procesos->get('lavado');
+        $procesoLlenado = $procesos->get('llenado');
+        
         $requiereVaciado = $reporte->extraccion;
-        $requiereLavado = $reporte->lavado;
+        $requiereLavado  = $reporte->lavado;
         $requiereLlenado = $reporte->llenado;
     @endphp
+
     <center>
-    {{-- Proceso de Vaciado --}}
-    @if($requiereVaciado)
-    <div class="card mb-4" style="max-width: 350px; display: inline-grid; gap:10px; padding: 5px; margin:5px; align-content:center; flex: 1 1 350px;">
+    {{-- =======================
+         Proceso: Vaciado
+    ======================== --}}
+    @if($requiereVaciado || ($procesoVaciado && $procesoVaciado->estado === 'cancelado'))
+    <div class="card mb-4" style="max-width: 350px; display:inline-grid; gap:10px; padding:5px; margin:5px; flex:1 1 450px;">
         <div class="card-header bg-primary text-white">
             Proceso de Vaciado
         </div>
         <div class="card-body">
-            @if(isset($procesos['vaciado']) && $procesos['vaciado']->usuario)
-                <p><strong>Asignado a:</strong> {{ $procesos['vaciado']->usuario->name }}</p>
-                <p><strong>Fecha de asignación:</strong> {{ $procesos['vaciado']->fecha_hora_asignacion }}</p>
-                <p><strong>Estado:</strong> {{ ucfirst($procesos['vaciado']->estado) }}</p>
-                <p><strong>Fecha de finalización:</strong> {{ $procesos['vaciado']->fecha_hora_finalizacion }}</p>
 
-                {{-- Nuevos campos del formulario llenados por el extractor --}}
-                @if($procesos['vaciado']->placa_pipa || $procesos['vaciado']->metros_manguera || $procesos['vaciado']->observaciones)
-                    <hr>
-                    <p><strong>Placa de la pipa:</strong> {{ $procesos['vaciado']->placa_pipa ?? 'No registrado' }}</p>
-                    <p><strong>Metros de manguera usados:</strong> {{ $procesos['vaciado']->metros_manguera ?? 'No registrado' }}</p>
-                    <p><strong>Observaciones:</strong> {{ $procesos['vaciado']->observaciones ?? 'Sin observaciones' }}</p>
+            @if($procesoVaciado && $procesoVaciado->usuario)
+                <p><strong>Asignado a:</strong> {{ $procesoVaciado->usuario->name }}</p>
+                <p><strong>Fecha de asignación:</strong> {{ $procesoVaciado->fecha_hora_asignacion }}</p>
+                <p><strong>Fecha de finalización:</strong> {{ $procesoVaciado->fecha_hora_finalizacion }}</p>
+            @endif
+
+            @if($procesoVaciado && ($procesoVaciado->placa_pipa || $procesoVaciado->metros_manguera || $procesoVaciado->observaciones))
+                <hr>
+                <p><strong>Placa de la pipa:</strong> {{ $procesoVaciado->placa_pipa ?? 'No registrado' }}</p>
+                <p><strong>Metros de manguera usados:</strong> {{ $procesoVaciado->metros_manguera ?? 'No registrado' }}</p>
+                <p><strong>Observaciones:</strong> {{ $procesoVaciado->observaciones ?? 'Sin observaciones' }}</p>
+            @endif
+
+            {{-- Badges --}}
+            @if($procesoVaciado)
+                @if ($procesoVaciado->estado === 'completado')
+                    <p class="text-success">✅ Proceso completado</p>
+                @elseif ($procesoVaciado->estado === 'en_proceso')
+                    <p class="text-warning">⚠️ Proceso en curso</p>
+                @elseif ($procesoVaciado->estado === 'pendiente')
+                    <p class="text-danger">❗ Proceso no iniciado</p>
+                @elseif ($procesoVaciado->estado === 'cancelado')
+                    <p class="text-danger">🚫 Proceso cancelado</p>
+                @else
+                    <p class="text-danger">❌ Proceso incompleto</p>
                 @endif
-            @else
+            @endif
+
+            {{-- Formulario de asignación --}}
+            @if(!$procesoVaciado || !$procesoVaciado->usuario)
                 <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                     @csrf
                     <input type="hidden" name="report_id" value="{{ $reporte->id }}">
                     <input type="hidden" name="tipo" value="vaciado">
-
                     <div class="mb-2">
                         <label>Asignar a extractor:</label>
                         <select name="asignado_a" class="form-control" required>
@@ -45,41 +69,77 @@
                             @endforeach
                         </select>
                     </div>
-
                     <button class="btn btn-primary">Asignar</button>
                 </form>
+            @endif
+
+            {{-- Cancelar / Reactivar --}}
+            @if($procesoVaciado)
+                @if($procesoVaciado->estado !== 'completado' && $procesoVaciado->estado !== 'cancelado')
+                    <form action="{{ route('procesos.cancelar', $procesoVaciado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas cancelar este proceso?')">
+                        @csrf
+                        @method('PUT')
+                        <button type="submit" class="btn btn-danger btn-sm">Cancelar proceso</button>
+                    </form>
+                @elseif($procesoVaciado->estado === 'cancelado')
+                    <form action="{{ route('procesos.reactivar', $procesoVaciado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Desea reactivar este proceso?')">
+                        @csrf
+                        @method('PUT')
+                        <button type="submit" class="btn btn-info btn-sm">Reactivar proceso</button>
+                    </form>
+                @endif
             @endif
         </div>
     </div>
     @endif
 
-    {{-- Proceso de Lavado --}}
-    @if($requiereLavado)
-        @if(!$requiereVaciado || (isset($procesos['vaciado']) && $procesos['vaciado']->estado === 'completado'))
-            <div class="card mb-4" style="max-width: 350px; display: inline-grid; padding: 5px; margin:5px; flex: 1 1 350px; min-height: 350px">
+    {{-- =======================
+         Proceso: Lavado
+    ======================== --}}
+    @if($requiereLavado || ($procesoLavado && $procesoLavado->estado === 'cancelado'))
+        @php
+            $previoLavadoListo = !$requiereVaciado 
+                || ($procesoVaciado && in_array($procesoVaciado->estado, ['completado','cancelado']));
+        @endphp
+
+        @if($previoLavadoListo || ($procesoLavado && $procesoLavado->estado === 'cancelado'))
+            <div class="card mb-4" style="max-width: 350px; display:inline-grid; gap:10px; padding:5px; margin:5px; flex:1 1 350px;">
                 <div class="card-header bg-success text-white">
                     Proceso de Lavado
                 </div>
                 <div class="card-body">
-                    @if(isset($procesos['lavado']) && $procesos['lavado']->usuario)
-                        <p><strong>Asignado a:</strong> {{ $procesos['lavado']->usuario->name }}</p>
-                        <p><strong>Fecha de asignación:</strong> {{ $procesos['lavado']->fecha_hora_asignacion }}</p>
-                        <p><strong>Estado:</strong> {{ ucfirst($procesos['lavado']->estado) }}</p>
-                        <p><strong>Fecha de finalización:</strong> {{ $procesos['lavado']->fecha_hora_finalizacion }}</p>
-                        
-                        {{-- Nuevos campos del formulario llenados por el limpiador --}}
-                        @if($procesos['lavado']->placa_pipa || $procesos['lavado']->metros_manguera || $procesos['lavado']->observaciones)
-                            <hr>
-                            <p><strong>Placa de la pipa:</strong> {{ $procesos['lavado']->placa_pipa ?? 'No registrado' }}</p>
-                            <p><strong>Metros de manguera usados:</strong> {{ $procesos['lavado']->metros_manguera ?? 'No registrado' }}</p>
-                            <p><strong>Observaciones:</strong> {{ $procesos['lavado']->observaciones ?? 'Sin observaciones' }}</p>
+
+                    @if($procesoLavado && $procesoLavado->usuario)
+                        <p><strong>Asignado a:</strong> {{ $procesoLavado->usuario->name }}</p>
+                        <p><strong>Fecha de asignación:</strong> {{ $procesoLavado->fecha_hora_asignacion }}</p>
+                        <p><strong>Fecha de finalización:</strong> {{ $procesoLavado->fecha_hora_finalizacion }}</p>
+                    @endif
+
+                    @if($procesoLavado && ($procesoLavado->placa_pipa || $procesoLavado->metros_manguera || $procesoLavado->observaciones))
+                        <hr>
+                        <p><strong>Placa de la pipa:</strong> {{ $procesoLavado->placa_pipa ?? 'No registrado' }}</p>
+                        <p><strong>Metros de manguera usados:</strong> {{ $procesoLavado->metros_manguera ?? 'No registrado' }}</p>
+                        <p><strong>Observaciones:</strong> {{ $procesoLavado->observaciones ?? 'Sin observaciones' }}</p>
+                    @endif
+
+                    @if($procesoLavado)
+                        @if ($procesoLavado->estado === 'completado')
+                            <p class="text-success">✅ Proceso completado</p>
+                        @elseif ($procesoLavado->estado === 'en_proceso')
+                            <p class="text-warning">⚠️ Proceso en curso</p>
+                        @elseif ($procesoLavado->estado === 'pendiente')
+                            <p class="text-danger">❗ Proceso no iniciado
+                        @elseif ($procesoLavado->estado === 'cancelado')
+                            <p class="text-danger">🚫 Proceso cancelado</p>
                         @endif
-                    @else
+                    @endif
+
+                    {{-- Asignar si no hay usuario --}}
+                    @if(!$procesoLavado || !$procesoLavado->usuario)
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
                             <input type="hidden" name="report_id" value="{{ $reporte->id }}">
                             <input type="hidden" name="tipo" value="lavado">
-
                             <div class="mb-2">
                                 <label>Asignar a limpiador:</label>
                                 <select name="asignado_a" class="form-control" required>
@@ -88,9 +148,25 @@
                                     @endforeach
                                 </select>
                             </div>
-
                             <button class="btn btn-success">Asignar</button>
                         </form>
+                    @endif
+
+                    {{-- Cancelar / Reactivar --}}
+                    @if($procesoLavado)
+                        @if($procesoLavado->estado !== 'completado' && $procesoLavado->estado !== 'cancelado')
+                            <form action="{{ route('procesos.cancelar', $procesoLavado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas cancelar este proceso?')">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit" class="btn btn-danger btn-sm">Cancelar proceso</button>
+                            </form>
+                        @elseif($procesoLavado->estado === 'cancelado')
+                            <form action="{{ route('procesos.reactivar', $procesoLavado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Desea reactivar este proceso?')">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit" class="btn btn-info btn-sm">Reactivar proceso</button>
+                            </form>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -99,46 +175,59 @@
         @endif
     @endif
 
-    {{-- Proceso de Llenado --}}
-    @if($requiereLlenado)
+    {{-- =======================
+         Proceso: Llenado
+    ======================== --}}
+    @if($requiereLlenado || ($procesoLlenado && $procesoLlenado->estado === 'cancelado'))
         @php
-            // Determinar qué proceso previo debe completarse antes del llenado
             $previoCompletado = false;
-
             if ($requiereLavado) {
-                $previoCompletado = isset($procesos['lavado']) && $procesos['lavado']->estado === 'completado';
+                $previoCompletado = $procesoLavado && in_array($procesoLavado->estado, ['completado','cancelado']);
             } elseif ($requiereVaciado) {
-                $previoCompletado = isset($procesos['vaciado']) && $procesos['vaciado']->estado === 'completado';
+                $previoCompletado = $procesoVaciado && in_array($procesoVaciado->estado, ['completado','cancelado']);
             } else {
-                $previoCompletado = true; // No hay procesos previos requeridos
+                $previoCompletado = true;
             }
         @endphp
 
-        @if($previoCompletado)
-            <div class="card mb-4" style="max-width: 350px; display: inline-grid; padding: 5px; margin:5px; flex: 1 1 350px; min-height: 350px">
+        @if($previoCompletado || ($procesoLlenado && $procesoLlenado->estado === 'cancelado'))
+            <div class="card mb-4" style="max-width: 350px; display:inline-grid; padding:5px; margin:5px; flex:1 1 350px;">
                 <div class="card-header bg-warning">
                     Proceso de Llenado
                 </div>
                 <div class="card-body">
-                    @if(isset($procesos['llenado']) && $procesos['llenado']->usuario)
-                        <p><strong>Asignado a:</strong> {{ $procesos['llenado']->usuario->name }}</p>
-                        <p><strong>Fecha de asignación:</strong> {{ $procesos['llenado']->fecha_hora_asignacion }}</p>
-                        <p><strong>Estado:</strong> {{ ucfirst($procesos['llenado']->estado) }}</p>
-                        <p><strong>Fecha de finalización:</strong> {{ $procesos['llenado']->fecha_hora_finalizacion }}</p>
-                        
-                        {{-- Nuevos campos del formulario llenados por el llenador --}}
-                        @if($procesos['llenado']->placa_pipa || $procesos['llenado']->metros_manguera || $procesos['llenado']->observaciones)
-                            <hr>
-                            <p><strong>Placa de la pipa:</strong> {{ $procesos['llenado']->placa_pipa ?? 'No registrado' }}</p>
-                            <p><strong>Metros de manguera usados:</strong> {{ $procesos['llenado']->metros_manguera ?? 'No registrado' }}</p>
-                            <p><strong>Observaciones:</strong> {{ $procesos['llenado']->observaciones ?? 'Sin observaciones' }}</p>
+
+                    @if($procesoLlenado && $procesoLlenado->usuario)
+                        <p><strong>Asignado a:</strong> {{ $procesoLlenado->usuario->name }}</p>
+                        <p><strong>Fecha de asignación:</strong> {{ $procesoLlenado->fecha_hora_asignacion }}</p>
+                        <p><strong>Fecha de finalización:</strong> {{ $procesoLlenado->fecha_hora_finalizacion }}</p>
+                    @endif
+
+                    @if($procesoLlenado && ($procesoLlenado->placa_pipa || $procesoLlenado->metros_manguera || $procesoLlenado->observaciones))
+                        <hr>
+                        <p><strong>Placa de la pipa:</strong> {{ $procesoLlenado->placa_pipa ?? 'No registrado' }}</p>
+                        <p><strong>Metros de manguera usados:</strong> {{ $procesoLlenado->metros_manguera ?? 'No registrado' }}</p>
+                        <p><strong>Observaciones:</strong> {{ $procesoLlenado->observaciones ?? 'Sin observaciones' }}</p>
+                    @endif
+
+                    @if($procesoLlenado)
+                        @if ($procesoLlenado->estado === 'completado')
+                            <p class="text-success">✅ Proceso completado</p>
+                        @elseif ($procesoLlenado->estado === 'en_proceso')
+                            <p class="text-warning">⚠️ Proceso en curso</p>
+                        @elseif ($procesoLlenado->estado === 'pendiente')
+                            <p class="text-danger">❗ Proceso no iniciado</p>
+                        @elseif ($procesoLlenado->estado === 'cancelado')
+                            <p class="text-danger">🚫 Proceso cancelado</p>
                         @endif
-                    @else
+                    @endif
+
+                    {{-- Asignar si no hay usuario --}}
+                    @if(!$procesoLlenado || !$procesoLlenado->usuario)
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
                             <input type="hidden" name="report_id" value="{{ $reporte->id }}">
                             <input type="hidden" name="tipo" value="llenado">
-
                             <div class="mb-2">
                                 <label>Asignar a llenador:</label>
                                 <select name="asignado_a" class="form-control" required>
@@ -147,9 +236,25 @@
                                     @endforeach
                                 </select>
                             </div>
-
                             <button class="btn btn-warning">Asignar</button>
                         </form>
+                    @endif
+
+                    {{-- Cancelar / Reactivar --}}
+                    @if($procesoLlenado)
+                        @if($procesoLlenado->estado !== 'completado' && $procesoLlenado->estado !== 'cancelado')
+                            <form action="{{ route('procesos.cancelar', $procesoLlenado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas cancelar este proceso?')">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit" class="btn btn-danger btn-sm">Cancelar proceso</button>
+                            </form>
+                        @elseif($procesoLlenado->estado === 'cancelado')
+                            <form action="{{ route('procesos.reactivar', $procesoLlenado->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Desea reactivar este proceso?')">
+                                @csrf
+                                @method('PUT')
+                                <button type="submit" class="btn btn-info btn-sm">Reactivar proceso</button>
+                            </form>
+                        @endif
                     @endif
                 </div>
             </div>

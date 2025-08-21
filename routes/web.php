@@ -53,9 +53,15 @@ use App\Http\Controllers\ConfiguracionController;
         // Ruta para activar usuario
         Route::patch('/usuarios/{user}/activar', [UsuarioController::class, 'activate'])->name('usuarios.activate');
     });
-
+    // Mostrar formulario de asignar procesos
     Route::get('/procesos/asignar/{reporte}', [ProcesoController::class, 'formularioAsignar'])->name('asignar.extraccion');
+    // Asignar proceso
     Route::post('/procesos/asignar', [ProcesoController::class, 'asignar'])->name('procesos.asignarProceso');
+    // Cancelar proceso
+    Route::put('/procesos/cancelar/{id}', [ProcesoController::class, 'cancelar'])->name('procesos.cancelar');
+    // Reactivar proceso
+    Route::put('/procesos/{id}/reactivar', [ProcesoController::class, 'reactivar'])->name('procesos.reactivar');
+
 
     //capturista
     Route::get('/capturista', [HomeController::class, 'index'])->name('capturista.home');
