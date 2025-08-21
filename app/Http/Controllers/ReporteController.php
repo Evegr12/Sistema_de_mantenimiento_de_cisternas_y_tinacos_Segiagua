@@ -158,10 +158,14 @@ class ReporteController extends Controller
         $proceso = $procesoQuery->first();
 
         
+        $proceso = $procesoQuery->first();
+
         if (!$proceso) {
-            // You can redirect, show a message, or render a view with limited data
-            return view('reportes.show', compact('id', 'reporte', 'proceso'))->with('warning', 'No se encontró proceso para este reporte.');
-}
+            return view('reportes.show', compact('id', 'reporte'))->with('advertencia', 'No hay proceso asignado para este reporte.');
+        }
+
+        return view('reportes.show', compact('id', 'reporte', 'proceso'));
+
     }
 
     public function edit(string $id)
