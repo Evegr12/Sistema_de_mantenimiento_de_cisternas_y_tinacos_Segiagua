@@ -76,9 +76,9 @@
                         <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" class="btn btn-primary btn-sm">Ver</a>
                         <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" class="btn btn-warning btn-sm">Editar</a>
                         @if(auth()->user()->hasPermission('eliminar_reportes'))
-                            <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
+                            <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" class="form-confirm d-inline" data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
                                 @csrf
-                                @method('DELETE')
+                                @method('PUT')
                                 <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                             </form>
                             @if ($reporte->estatus != 'completado')
@@ -113,4 +113,44 @@
     </div>
 </div>
 @endsection
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.form-confirm').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                let message = this.dataset.message || "¿Estás seguro?";
+
+                Swal.fire({
+                    title: 'Confirmar acción',
+                    text: message,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        // SweetAlert en caso de éxito
+        @if(session('success'))
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '{{ session("success") }}',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            });
+        @endif
+    });
+</script>
+@endsection
+
 

@@ -119,5 +119,12 @@ class Reporte extends Model
         $this->save();
     }
 
+    // En Reporte.php (modelo)
+    public function scopeActivos($query)
+    {
+        return $query->where('estatus', '!=', 'eliminado');
+    }
+
+
 
 }

@@ -42,10 +42,12 @@ class ReporteController extends Controller
             $query->where('nombre_solicitante', 'like', '%' . $request->nombre_solicitante . '%');
         }
 
+        $alcaldias = Alcaldia::all();
+         // Solo traemos los reportes que no están eliminados
+        $reportes = Reporte::activos()->get();
+        
         // 10 resultados por página
         $reportes = $query->paginate(10);
-
-        $alcaldias = Alcaldia::all();
 
         // Se pasa la selección actual al paginador
         $reportes->appends($request->all());
@@ -122,6 +124,8 @@ class ReporteController extends Controller
         }
 
         return view('reportes.show', compact('reporte'));
+        return redirect()->back()->with('success', 'Reporte creado correctamente');
+
     }
 
     public function show(string $id)
@@ -246,11 +250,15 @@ class ReporteController extends Controller
     }
 
 
-    public function destroy(string $id)
+    public function eliminar($id)
     {
-         $reporte = DB::table('reportes')
-         ->where('id', '=', $id)->delete();
-         return redirect()->route('reportes.index')->with('success', 'Reporte eliminado!');
+        // Buscar el proceso
+        $reporte = Reporte::findOrFail($id);
+
+        // Cambiar el estado del proceso
+        $reporte->estado = 'eliminado';
+        $reporte->save();
+        return redirect()->route('reportes.index')->with('success', 'Reporte eliminado!');
     }
 
     public function colonias($alcaldia_id)

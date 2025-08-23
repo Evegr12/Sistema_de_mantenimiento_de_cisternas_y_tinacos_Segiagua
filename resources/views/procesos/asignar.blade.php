@@ -21,6 +21,7 @@
          Proceso: Vaciado
     ======================== --}}
     @if($requiereVaciado || ($procesoVaciado && $procesoVaciado->estado === 'cancelado'))
+    
     <div class="card mb-4" style="max-width: 350px; display:inline-grid; gap:10px; padding:5px; margin:5px; flex:1 1 450px;">
         <div class="card-header bg-primary text-white">
             Proceso de Vaciado
@@ -55,9 +56,9 @@
                 @endif
             @endif
 
-            {{-- Formulario de asignación --}}
-            @if(!$procesoVaciado || !$procesoVaciado->usuario)
-                <form action="{{ route('procesos.asignarProceso') }}" method="POST">
+            @if((!$procesoVaciado || !$procesoVaciado->usuario) && (!$procesoVaciado || $procesoVaciado->estado !== 'cancelado'))
+                {{-- Formulario de asignar --}}
+                 <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                     @csrf
                     <input type="hidden" name="report_id" value="{{ $reporte->id }}">
                     <input type="hidden" name="tipo" value="vaciado">
@@ -134,8 +135,8 @@
                         @endif
                     @endif
 
-                    {{-- Asignar si no hay usuario --}}
-                    @if(!$procesoLavado || !$procesoLavado->usuario)
+                    {{-- Formulario de asignar --}}
+                    @if((!$procesoLavado || !$procesoLavado->usuario) && (!$procesoLavado || $procesoLavado->estado !== 'cancelado'))
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
                             <input type="hidden" name="report_id" value="{{ $reporte->id }}">
@@ -222,8 +223,8 @@
                         @endif
                     @endif
 
-                    {{-- Asignar si no hay usuario --}}
-                    @if(!$procesoLlenado || !$procesoLlenado->usuario)
+                    {{-- Formulario de asignar --}}
+                    @if((!$procesoLlenado || !$procesoLlenado->usuario) && (!$procesoLlenado || $procesoLlenado->estado !== 'cancelado'))
                         <form action="{{ route('procesos.asignarProceso') }}" method="POST">
                             @csrf
                             <input type="hidden" name="report_id" value="{{ $reporte->id }}">
@@ -271,3 +272,47 @@
     </center>
 </div>
 @endsection
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Reemplazar confirmaciones de formulario
+        document.querySelectorAll('form').forEach(form => {
+            if(form.hasAttribute('onsubmit')){
+                const message = form.getAttribute('onsubmit').match(/'([^']+)'/)[1];
+                form.removeAttribute('onsubmit');
+                
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Confirmar acción',
+                        text: message,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, continuar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if(result.isConfirmed){
+                            form.submit();
+                        }
+                    });
+                });
+            }
+        });
+
+        // SweetAlert en caso de éxito
+        @if(session('success'))
+            Swal.fire({
+                title: '¡Éxito!',
+                text: '{{ session("success") }}',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            });
+        @endif
+    });
+</script>
+@endsection
+
+

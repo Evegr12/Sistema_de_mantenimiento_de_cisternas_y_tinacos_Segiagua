@@ -6,7 +6,16 @@
     <a href="{{ route('usuarios.create') }}" class="btn btn-primary mb-3">Crear usuario</a>
 
     @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    title: 'Éxito',
+                    text: "{{ session('success') }}",
+                    icon: 'success',
+                    confirmButtonText: 'Aceptar'
+                });
+            });
+        </script>
     @endif
 
     <table class="table table-bordered">
@@ -30,16 +39,14 @@
 
                         @if($usuario->activate)
                             {{-- Botón para desactivar --}}
-                            <form action="{{ route('usuarios.destroy', $usuario->id) }}" method="POST" class="d-inline"
-                                onsubmit="return confirm('¿Estás seguro de desactivar este usuario?')">
+                            <form action="{{ route('usuarios.destroy', $usuario->id) }}" method="POST" class="d-inline form-confirm" data-message="¿Estás seguro de desactivar este usuario?">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-sm btn-danger">Desactivar</button>
                             </form>
                         @else
                             {{-- Botón para activar --}}
-                            <form action="{{ route('usuarios.activate', $usuario->id) }}" method="POST" class="d-inline"
-                                onsubmit="return confirm('¿Estás seguro de activar este usuario?')">
+                            <form action="{{ route('usuarios.activate', $usuario->id) }}" method="POST" class="d-inline form-confirm" data-message="¿Estás seguro de activar este usuario?">
                                 @csrf
                                 @method('PATCH')
                                 <button class="btn btn-sm btn-success">Activar</button>
@@ -60,4 +67,31 @@
     <div class="mt-3">
         <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
     </div>
+@endsection
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.form-confirm').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                let message = this.dataset.message || "¿Estás seguro?";
+                
+                Swal.fire({
+                    title: 'Confirmar acción',
+                    text: message,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+        });
+    });
+</script>
 @endsection

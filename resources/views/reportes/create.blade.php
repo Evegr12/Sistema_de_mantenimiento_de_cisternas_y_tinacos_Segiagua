@@ -201,5 +201,17 @@
     });
 </script>
 @endsection
+@section('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            title: "¡Éxito!",
+            text: "El reporte se guardó correctamente",
+            icon: "success",
+            confirmButtonText: "Ok"
+        });
+    </script>
+@endsection
+
 
 

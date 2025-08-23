@@ -34,7 +34,8 @@ use App\Http\Controllers\ConfiguracionController;
     // Rutas por roles
     //administrador
     Route::get('/administrador', [AdminController::class, 'index'])->name('admin.home');
-    Route::delete('/reportes/{id}', [ReporteController::class, 'destroy'])->name('reportes.delete');
+    //eliminar reporte de la vista
+    Route::delete('/reportes/{id}', [ReporteController::class, 'eliminar'])->name('reportes.delete');
     
     Route::prefix('administrador')->middleware('auth')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('admin.usuarios');
@@ -49,7 +50,8 @@ use App\Http\Controllers\ConfiguracionController;
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
         Route::get('/usuarios/{user}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
         Route::put('/usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
-        Route::delete('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
+        //Desactivar usuario
+        Route::put('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
         // Ruta para activar usuario
         Route::patch('/usuarios/{user}/activar', [UsuarioController::class, 'activate'])->name('usuarios.activate');
     });

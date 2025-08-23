@@ -43,3 +43,15 @@
         <button class="btn btn-primary">Crear usuario</button>
     </form>
 @endsection
+
+@if(session('success'))
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: "{{ session('success') }}",
+            timer: 2500,
+            showConfirmButton: false
+        });
+    </script>
+@endif

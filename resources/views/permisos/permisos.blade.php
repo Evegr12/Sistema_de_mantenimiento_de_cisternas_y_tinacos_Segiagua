@@ -21,7 +21,9 @@
                     <td>{{ $usuario->email }}</td>
                     <td>{{ $usuario->role }}</td>
                     <td>
-                        <form action="{{ route('admin.permisos.update', $usuario->id) }}" method="POST">
+                        <form action="{{ route('admin.permisos.update', $usuario->id) }}" 
+                              method="POST" 
+                              class="form-permisos">
                             @csrf
                             @method('PUT')
                             <div class="d-flex flex-column">
@@ -43,4 +45,42 @@
         </tbody>
     </table>
 </div>
+@endsection
+
+@section('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll('.form-permisos').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault(); // Detener envío
+
+                    Swal.fire({
+                        title: '¿Actualizar permisos?',
+                        text: "Se guardarán los cambios realizados",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, actualizar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit(); // ahora sí envía
+                        }
+                    });
+                });
+            });
+
+            // Mostrar mensaje de éxito si existe en sesión
+            @if(session('success'))
+                Swal.fire({
+                    title: '¡Actualizado!',
+                    text: '{{ session("success") }}',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                });
+            @endif
+        });
+    </script>
 @endsection
