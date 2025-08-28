@@ -16,17 +16,33 @@ class LoginController extends Controller
         return view('auth.login');//si no, muestra el login
     }
 
-    public function login(LoginRequest $request){
+    public function login(LoginRequest $request)
+    {
         $credentials = $request->getCredentials();
 
-        if(!Auth::validate($credentials)){
-            return redirect()->to('/login')->withErrors('Usuario y/o contraseña es incorrecto');
+        // Verificar si las credenciales son correctas
+        if (!Auth::validate($credentials)) {
+            return redirect()->to('/login')->withErrors([
+                'email' => 'Usuario y/o contraseña es incorrecto'
+            ]);
         }
+
+        // Obtener el usuario con esas credenciales
         $user = Auth::getProvider()->retrieveByCredentials($credentials);
+
+        // Verificar si está desactivado
+        if ($user->activate == 0) {
+            return redirect()->back()->withErrors([
+                'email' => 'Tu cuenta está desactivada, contacta al administrador.'
+            ]);
+        }
+
+        // Iniciar sesión
         Auth::login($user);
+
         return $this->authenticated($request, $user);
-        
     }
+
 
     public function authenticated(Request $request, $user){
         switch ($user->role) {

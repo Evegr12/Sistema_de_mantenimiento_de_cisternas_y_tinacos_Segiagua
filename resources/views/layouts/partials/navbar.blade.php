@@ -1,19 +1,13 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
-  <div class="container-fluid">
+<nav class="navbar navbar-expand-lg bg-body-tertiary w-100">
+  <div class="container-fluid px-2">
 
     <!-- Logo -->
-    <a class="navbar-brand">
-      <img src="{{ asset('assets/img/bannerSegiagua.png') }}" alt="bannerSEGIAGUA" class="img-fluid" style="max-height: 100px;">
-    </a>
-
-    <!-- Botón hamburguesa para móviles -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- Contenido colapsable -->
-    @php
+    <div class="d-flex flex-column align-items-start">
+      <a>
+        <img src="{{ asset('assets/img/bannerSegiagua.png') }}" alt="bannerSEGIAGUA" class="img-fluid" style="max-height: 100px;">
+      </a>
+      
+      @php
       if(auth()->user()->role === 'administrador') {
           $homeRoute = route('admin.home');
       } elseif(auth()->user()->role === 'capturista') {
@@ -28,17 +22,31 @@
           $homeRoute = route('home'); // ruta por defecto
       }
     @endphp
+      <!-- Botón Home debajo del logo -->
+<a class="btn d-flex align-items-center border rounded"
+   href="{{ $homeRoute }}"
+   style="border: 15px solid #8ad1bf; color: #131212; background-color: transparent;"
+   onmouseover="this.style.backgroundColor='#8ad1bf'"
+   onmouseout="this.style.backgroundColor='transparent'">
+    <img src="{{ asset('assets/img/home.png') }}"
+         alt="home"
+         style="width:34px; height:34px; margin-right:6px;">
+    <span style="font-weight: 500;">Home</span>
+</a>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="{{ $homeRoute }}" style="text-align: right">Home</a>
-        </li>
-      </ul>
+
     </div>
 
+    <!-- Botón hamburguesa para móviles -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Contenido colapsable -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <!-- Menú de usuario -->
-      <ul class="navbar-nav mb-2 mb-lg-0">
+      <ul class="navbar-nav mb-2 mb-lg-0 ms-auto">
         @auth
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown"
@@ -55,7 +63,7 @@
                     <button type="submit" class="dropdown-item">Cerrar sesión</button>
                 </form>
             </li>
-        </ul>
+          </ul>
         </li>
         @endauth
       </ul>

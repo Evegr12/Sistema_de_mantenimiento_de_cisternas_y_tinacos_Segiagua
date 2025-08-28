@@ -1,7 +1,7 @@
 @extends('layouts.app-master')
 @section('content')
 <div class="mt-3">
-    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+    <a href="resources/views/auth.home-admin.blade.php" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
 </div>
 <div class="container mt-4" style="max-width: 900px;">
     <h5 class="mb-3">Editar Reporte:  {{ $reporte->folio }} </h5>

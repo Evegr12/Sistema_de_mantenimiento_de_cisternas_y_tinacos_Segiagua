@@ -1,29 +1,106 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="{{ route('admin.home') }}">
+        <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+    </a><br>
+</div>
+<style>
+    /* Botón Ver (azul) */
+    .btn-ver {
+        color: #0d6efd;
+        border: 1px solid #0d6efd;
+        background-color: transparent;
+    }
+    .btn-ver:hover {
+        background-color: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+    }
+
+    /* Botón Editar (amarillo) */
+    .btn-editar {
+        color: #ffc107;
+        border: 1px solid #ffc107;
+        background-color: transparent;
+    }
+    .btn-editar:hover {
+        background-color: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+    }
+
+    /* Botón Eliminar (rojo) */
+    .btn-eliminar {
+        color: #dc3545;
+        border: 1px solid #dc3545;
+        background-color: transparent;
+    }
+    .btn-eliminar:hover {
+        background-color: rgba(220, 53, 69, 0.15);
+        color: #dc3545;
+    }
+
+    /* Botón Proceso (verde/azul claro) */
+    .btn-proceso {
+        color: #20c997;
+        border: 1px solid #20c997;
+        background-color: transparent;
+    }
+    .btn-proceso:hover {
+        background-color: rgba(32, 201, 151, 0.15);
+        color: #20c997;
+    }
+
+    .badge-morado {
+        background-color: rgb(168, 96, 168);
+        color: black !important ;
+    }
+
+    .badge-naranja {
+        background-color: orange;
+        color: black !important;
+    }
+
+    .badge-verde {
+        background-color: rgb(124, 204, 100);
+        color: black !important;
+    }
+
+    .badge-azul {
+        background-color: rgb(129, 236, 240);
+        color: black !important;
+    }
+
+    .badge-amarillo {
+        background-color: rgb(250, 228, 101);
+        color: black !important;
+    }
+
+    .badge-rojo {
+        background-color: rgb(252, 127, 111);
+        color: black !important;
+    }
+
+</style>
+
 <div class="container py-4">
     <h3 class="mb-4 text-center">Reportes de la alcaldía: {{ $alcaldia->nombre }}</h3>
 
     @if ($reportes->isEmpty())
-        <div class="alert alert-info">No hay reportes para esta alcaldía.</div>
+        <div class="alert alert-info text-center">No hay reportes para esta alcaldía.</div>
     @else
         {{-- Formulario de filtro --}}
         <form method="GET" action="{{ route('reportes.porAlcaldia', ['id' => $alcaldia->id]) }}" class="mb-3">
-            {{-- Alcaldía --}}
             <input type="hidden" name="alcaldia_id" value="{{ $alcaldia->id }}">
             <div class="row g-2 align-items-center">
-                {{-- ID --}}
-                <div class="col-auto">
-                    <label for="folio" class="col-form-label">Folio reporte:</label>
-                </div>
-                <div class="col-auto">
+                {{-- Folio --}}
+                <div class="col-12 col-md-3">
+                    <label for="folio" class="form-label">Folio reporte:</label>
                     <input type="text" name="folio" id="folio" class="form-control" value="{{ request('folio') }}">
                 </div>
                 {{-- Colonia --}}
-                <div class="col-auto">
-                    <label for="colonia" class="col-form-label">Filtrar por colonia:</label>
-                </div>
-                <div class="col-auto">
+                <div class="col-12 col-md-4">
+                    <label for="colonia" class="form-label">Filtrar por colonia:</label>
                     <select name="colonia" id="colonia" class="form-select">
                         <option value="">Todas</option>
                         @foreach ($colonias as $colonia)
@@ -34,8 +111,8 @@
                     </select>
                 </div>
                 {{-- Estatus --}}
-                <div class="col-auto">
-                    <label for="estatus" class="col-form-label">Estatus:</label>
+                <div class="col-12 col-md-3">
+                    <label for="estatus" class="form-label">Estatus:</label>
                     <select name="estatus" id="estatus" class="form-select" onchange="this.form.submit()">
                         <option value="">Todos</option>
                         <option value="pendiente" {{ request('estatus') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
@@ -44,59 +121,212 @@
                         <option value="completado" {{ request('estatus') == 'completado' ? 'selected' : '' }}>Completado</option>
                     </select>
                 </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-secondary">Filtrar</button>
+                {{-- Botón --}}
+                <div class="col-12 col-md-2">
+                    <label class="form-label d-block">&nbsp;</label>
+                    <button type="submit" class="btn btn-secondary w-80">Filtrar</button>
                 </div>
             </div>
         </form>
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th>Folio</th>
-                    <th>Colonia</th>
-                    <th>Estado</th>
-                    <th>Fecha</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($reportes as $reporte)
+
+        {{-- Tabla responsiva --}}
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+                <thead class="table-light">
                     <tr>
-                        <td>{{ $reporte->folio }}</td>
-                        <td>{{ $reporte->nombre_colonia }}</td>
-                        <td>{{ $reporte->estatus }}</td>
-                        <td>{{ \Carbon\Carbon::parse($reporte->created_at)->format('d/m/Y') }}</td>
-                        <td class="d-flex gap-1">
-                            <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" class="btn btn-primary btn-sm">Ver</a>
-                            <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" class="btn btn-warning btn-sm">Editar</a>
-                            @if(auth()->user()->hasPermission('eliminar_reportes'))
-                                <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este reporte?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                                </form>
-                                @if ($reporte->estatus != 'completado')
-                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-primary btn-sm">
-                                        Asignar proceso
-                                    </a> 
-                                @endif
-                                @if ($reporte->estatus ==='completado')
-                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-outline-info btn-sm">
-                                        Ver proceso
-                                    </a> 
-                                @endif
-                            @endif
-                        </td>
+                        <th>Folio</th>
+                        <th>Colonia</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($reportes as $reporte)
+                        @php
+                            $procesoActivo    = $reporte->procesos->firstWhere('estado', 'en_proceso');
+                            $procesoCancelado = $reporte->procesos->firstWhere('estado', 'cancelado');
+                        @endphp
+                        <tr>
+                            <td>{{ $reporte->folio }}</td>
+                            <td>{{ $reporte->nombre_colonia }}</td>
+                            <td>
+                                @switch($reporte->estatus)
+                                    @case('pendiente')
+                                        <span class="badge badge-amarillo">Pendiente</span>
+                                        @break
 
-        {{ $reportes->links() }}
+                                    @case('en_proceso')
+                                        <span class="badge badge-azul">En proceso</span>
+                                        @break
+
+                                    @case('completado')
+                                        <span class="badge badge-verde">Completado</span>
+                                        @break
+
+                                    @case('incompleto')
+                                        <span class="badge badge-naranja">Incompleto</span>
+                                        @break
+
+                                    @case('cancelado')
+                                        <span class="badge badge-rojo">Cancelado</span>
+                                        @break
+
+                                    @case('eliminado')
+                                        <span class="badge badge-morado">Eliminado</span>
+                                        @break
+                                @endswitch
+                            </td>
+                            <td>{{ \Carbon\Carbon::parse($reporte->created_at)->format('d/m/Y') }}</td>
+                            <td class="d-flex flex-wrap gap-1">
+                                {{-- Ver --}}
+                                <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" 
+                                class="btn btn-sm btn-primary"
+                                data-bs-toggle="tooltip" 
+                                data-bs-placement="top" 
+                                title="Ver reporte">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                {{-- Editar --}}
+                                <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" 
+                                class="btn btn-sm btn-warning"
+                                data-bs-toggle="tooltip" 
+                                data-bs-placement="top" 
+                                title="Editar reporte">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                {{-- Eliminar --}}
+                                @if(auth()->user()->hasPermission('eliminar_reportes'))
+                                    <form method="POST" 
+                                        action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" 
+                                        class="form-confirm d-inline" 
+                                        data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" 
+                                                class="btn btn-sm btn-danger"
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                title="Eliminar reporte">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
+
+                                {{-- Cancelar proceso --}}
+                                @if ($procesoActivo)
+                                    <form action="{{ route('procesos.cancelar', $procesoActivo->id) }}" 
+                                        method="POST" 
+                                        class="form-confirm d-inline" 
+                                        data-message="¿Seguro que deseas cancelar este proceso?">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" 
+                                                class="btn btn-sm btn-outline-warning cancelar-btn"
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                title="Cancelar {{ ucfirst($procesoActivo->tipo) }}">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                    {{-- Ver proceso mientras está en proceso --}}
+                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" 
+                                    class="btn btn-sm btn-outline-info"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" 
+                                    title="Ver proceso">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </a>
+
+                                @elseif ($procesoCancelado)
+                                    <form action="{{ route('procesos.reactivar', $procesoCancelado->id) }}" 
+                                        method="POST" 
+                                        class="d-inline" 
+                                        onsubmit="return confirm('¿Desea reactivar este proceso?')">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" 
+                                                class="btn btn-sm btn-info"
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                title="Reactivar proceso">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </form>
+                                @elseif ($reporte->estatus === 'pendiente')
+                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" 
+                                    class="btn btn-sm btn-success"
+                                    data-bs-toggle="tooltip" 
+                                    data-bs-placement="top" 
+                                    title="Asignar proceso">
+                                        <i class="fas fa-tasks"></i>
+                                    </a>
+                                @elseif ($reporte->estatus === 'completado')
+                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" 
+                                    class="btn btn-sm btn-outline-info"
+                                    data-bs-toggle="tooltip" 
+                                    data-bs-placement="top" 
+                                    title="Ver proceso">
+                                        <i class="fas fa-clipboard-check"></i>
+                                    </a>
+                                @endif
+                            </td>
+
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Paginación --}}
+        <div class="mt-3 text-center">
+            @if ($reportes->total() > 0)
+                <p>
+                    Mostrando del <strong>{{ $reportes->firstItem() }}</strong> al 
+                    <strong>{{ $reportes->lastItem() }}</strong> de 
+                    <strong>{{ $reportes->total() }}</strong> reportes.
+                </p>
+            @endif
+            <div class="d-flex justify-content-center">
+                {{ $reportes->links() }}
+            </div>
+        </div>
     @endif
-
-    <div class="mt-3">
-        <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
-    </div>
 </div>
 @endsection
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Inicializar tooltips en todos los botones
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+    // Confirmación con SweetAlert para eliminar
+    document.querySelectorAll('.delete-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "¿Seguro que quieres eliminar este reporte?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+});
+</script>
+@endsection
+

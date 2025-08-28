@@ -1,8 +1,10 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="resources/views/auth.home-admin.blade.php" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br><br>
+</div>
     <h3 class="mb-3 text-center">Detalle del Proceso</h3>
-
     <div class="container">
         {{-- Información del Reporte --}}
         <div class="card mb-4 shadow-sm mx-auto" style="max-width: 800px;">
@@ -60,10 +62,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="text-center">
-            <a href="{{ url()->previous() }}" class="btn btn-secondary">← Regresar</a>
         </div>
     </div>
 @endsection

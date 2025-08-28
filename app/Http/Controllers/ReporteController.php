@@ -15,7 +15,7 @@ class ReporteController extends Controller
     {
         $user = Auth::user();
 
-        $query = Reporte::with('alcaldia');
+        $query = Reporte::with('alcaldia', 'procesos:id,report_id,tipo,estado');
 
         // Si no es admin, filtra solo los reportes del usuario autenticado
         if ($user->role !== 'administrador') {
@@ -42,25 +42,25 @@ class ReporteController extends Controller
             $query->where('nombre_solicitante', 'like', '%' . $request->nombre_solicitante . '%');
         }
 
+        $query->activos();
+
         $alcaldias = Alcaldia::all();
-         // Solo traemos los reportes que no están eliminados
-        $reportes = Reporte::activos()->get();
-        
-        // 10 resultados por página
-        $reportes = $query->paginate(10);
+        // Paginación + conservar filtros
+        $reportes = $query->paginate(10)->appends($request->all());
 
-        // Se pasa la selección actual al paginador
-        $reportes->appends($request->all());
+        $alcaldias = Alcaldia::all();
+        $colonias = DB::table('colonias')->get();
 
-        return view('reportes.index', compact('reportes', 'alcaldias'));
+        return view('reportes.index', compact('reportes', 'alcaldias', 'colonias'));
     }
 
 
-    public function create()
+    public function create(Request $request)
     {
         $user = Auth::user(); // Usuario autenticado
         $alcaldias = DB::table('alcaldias')->get();
-        return view('reportes.create', compact('alcaldias', 'user'));
+        $back = $request->input('back', route('reportes.index')); 
+        return view('reportes.create', ['back' => route('reportes.index')], compact('alcaldias', 'user', 'back'));
 
     }
 
@@ -123,8 +123,8 @@ class ReporteController extends Controller
             $proceso->save();
         }
 
-        return view('reportes.show', compact('reporte'));
-        return redirect()->back()->with('success', 'Reporte creado correctamente');
+    return redirect()->route('reportes.create')
+    ->with('success', 'El reporte se guardó correctamente');
 
     }
 
@@ -256,7 +256,7 @@ class ReporteController extends Controller
         $reporte = Reporte::findOrFail($id);
 
         // Cambiar el estado del proceso
-        $reporte->estado = 'eliminado';
+        $reporte->estatus = 'eliminado';
         $reporte->save();
         return redirect()->route('reportes.index')->with('success', 'Reporte eliminado!');
     }
@@ -308,8 +308,14 @@ class ReporteController extends Controller
         }
 
         $reportes = $query->paginate(10);
+        foreach ($reportes as $reporte) {
+            $reporte->procesos = DB::table('procesos')
+                ->where('report_id', $reporte->id)
+                ->get();
+        }
 
         return view('reportes.por-alcaldia', compact('reportes', 'alcaldia', 'colonias'));
+        
     }
 
     

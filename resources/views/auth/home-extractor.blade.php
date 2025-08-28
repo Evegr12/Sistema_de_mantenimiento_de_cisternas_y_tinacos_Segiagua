@@ -79,7 +79,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                @elseif($proceso->estado === 'completado')
+                                @elseif($proceso->estado === 'completado' || $proceso->estado === 'en_proceso')
                                     <!-- Botón para ver detalles -->
                                     <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles

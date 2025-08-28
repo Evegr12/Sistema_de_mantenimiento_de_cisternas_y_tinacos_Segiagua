@@ -1,6 +1,9 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="{{ route('admin.home') }}" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
+</div>
 <div class="container py-4">
     <h2 class="mb-4">Gestión de permisos por usuario</h2>
 

@@ -19,16 +19,14 @@ class LimpiadorController extends Controller
         }
 
         $request->validate([
-            'placa_pipa' => 'required|string|max:50',
-            'metros_manguera' => 'required|integer|min:1',
+            'actividades' => 'required|string',
             'observaciones' => 'nullable|string|max:500',
         ]);
 
 
         $proceso->update([
-            'placa_pipa' => $request->placa_pipa,
-            'metros_manguera' => $request->metros_manguera,
-            'observaciones' => $request->observaciones,
+            'actividades' => $request -> actividades,
+            'observaciones' => $request -> observaciones,
             'completado' => 1,
             'fecha_hora_finalizacion' => Carbon::now(),
             'completado_por' => Auth::id(),

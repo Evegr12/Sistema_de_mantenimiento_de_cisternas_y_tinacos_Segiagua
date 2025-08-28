@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="mt-3">
-    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
+    <a href="{{ route('reportes.index') }}" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
 </div>
 <div class="container mt-4" style="max-width: 800px;">
     @csrf

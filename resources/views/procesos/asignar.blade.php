@@ -1,6 +1,9 @@
 @extends('layouts.app-master')
 
 @section('content')
+<div class="mt-3">
+    <a href="resources/views/auth.home-admin.blade.php" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br><br>
+</div>
 <div class="container">
     <h4>Asignar procesos al reporte #{{ $reporte->folio }}</h4>
 

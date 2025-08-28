@@ -12,7 +12,7 @@ class Proceso extends Model
     protected $fillable = [
         'report_id', 'asignado_a', 'estado', 'tipo', 'user_id', 'organismo', 'placa_pipa',
         'metros_manguera', 'fecha_hora_asignacion', 'fecha_hora_finalizacion',
-        'completado_por', 'completado', 'observaciones'
+        'completado_por', 'completado', 'actividades', 'observaciones'
     ];
 
      protected static function booted()

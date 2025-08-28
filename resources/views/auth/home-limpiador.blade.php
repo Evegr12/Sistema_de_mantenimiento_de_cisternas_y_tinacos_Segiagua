@@ -29,10 +29,12 @@
                             <td>{{ $proceso->reporte->nombre_solicitante }}</td>
                             <td>{{ $proceso->alcaldia_nombre }}, {{ $proceso->colonia_nombre ?? 'Sin colonia' }}</td>
                             <td>
-                                @if($proceso->completado)
-                                    <span class="badge bg-success">Lavado realizado</span>
+                               @if($proceso->estado === 'completado')
+                                    <span class="badge bg-success">Completado</span>
+                                @elseif($proceso->estado === 'cancelado')
+                                    <span class="badge bg-danger">Cancelado</span>
                                 @else
-                                    <span class="badge bg-warning">Pendiente</span>
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
                                 @endif
                             </td>
                             <td class="text-center">
@@ -55,13 +57,10 @@
                                                     </div>
                                                     <div class="modal-body">
                                                         <div class="mb-3">
-                                                            <label class="form-label">Placa de la pipa</label>
-                                                            <input type="text" name="placa_pipa" class="form-control" required>
+                                                            <label class="form-label">Brigada y actividades que se realizaron en el proceso de lavado</label>
+                                                            <input type="text" name="actividades" class="form-control" required>
                                                         </div>
-                                                        <div class="mb-3">
-                                                            <label class="form-label">Metros de manguera usados</label>
-                                                            <input type="number" name="metros_manguera" class="form-control" min="1" required>
-                                                        </div>
+                                                        
                                                         <div class="mb-3">
                                                             <label class="form-label">Observaciones</label>
                                                             <textarea name="observaciones" class="form-control" rows="3"></textarea>
@@ -75,11 +74,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                @else
+                               @elseif($proceso->estado === 'completado' || $proceso->estado === 'en_proceso')
                                     <!-- Botón para ver detalles -->
                                     <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
+                                @elseif($proceso->estado === 'cancelado')
+                                    <span class="text-danger">Este proceso fue cancelado</span>
                                 @endif
                             </td>
                         </tr>

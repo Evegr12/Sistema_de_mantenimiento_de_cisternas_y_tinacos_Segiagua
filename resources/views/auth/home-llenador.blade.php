@@ -77,11 +77,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                @else
+                                 @elseif($proceso->estado === 'completado' || $proceso->estado === 'en_proceso')
                                     <!-- Botón para ver detalles -->
                                     <a href="{{ route('procesos.show', $proceso->id) }}" class="btn btn-outline-info btn-sm">
                                         Ver detalles
                                     </a>
+                                @elseif($proceso->estado === 'cancelado')
+                                    <span class="text-danger">Este proceso fue cancelado</span>
                                 @endif
                             </td>
                         </tr>

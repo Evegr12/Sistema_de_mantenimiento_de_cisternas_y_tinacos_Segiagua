@@ -1,9 +1,10 @@
 @extends('layouts.app-master')
 
 @section('content')
-<div class="mt-3">
-    <a href="{{ url()->previous() }}" class="btn btn-secondary">← Volver</a>
-</div>
+<a href="{{ $back ?? route('reportes.index') }}">
+    <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+</a>
+
 <div class="container mt-4" style="max-width: 900px;">
     <h2 class="mb-4">Crear Reporte</h2>
 
@@ -201,17 +202,21 @@
     });
 </script>
 @endsection
+
 @section('scripts')
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-        Swal.fire({
-            title: "¡Éxito!",
-            text: "El reporte se guardó correctamente",
-            icon: "success",
-            confirmButtonText: "Ok"
-        });
-    </script>
+    @if(session('success'))
+        <script>
+            Swal.fire({
+                title: "¡Éxito!",
+                text: "{{ session('success') }}",
+                icon: "success",
+                confirmButtonText: "Ok"
+            });
+        </script>
+    @endif
 @endsection
+
 
 
 

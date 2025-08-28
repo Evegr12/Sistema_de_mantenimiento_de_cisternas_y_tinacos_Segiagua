@@ -1,7 +1,12 @@
 @extends('layouts.app-master')
 
 @section('content')
+
+<div class="mt-3">
+    <a href="{{ route('admin.home') }}" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
+</div>
 <div class="container py-4">
+    
     <h2 class="text-center mb-4">Mi Perfil</h2>
 
     @if(session('success'))

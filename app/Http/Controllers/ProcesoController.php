@@ -50,28 +50,37 @@ class ProcesoController extends Controller
             return back()->withErrors(['error' => 'El usuario no tiene el rol adecuado para este proceso.']);
         }
 
-        // Validar orden del flujo de procesos
         if ($tipo === 'lavado') {
-            $vaciado = Proceso::where('report_id', $reporteId)
-                ->where('tipo', 'vaciado')
-                ->where('estado', 'completado')
-                ->first();
+            // Verificar si el reporte requiere vaciado
+            $reporte = Reporte::findOrFail($reporteId);
+            if ($reporte->extraccion) { // si requiere vaciado
+                $vaciado = Proceso::where('report_id', $reporteId)
+                    ->where('tipo', 'vaciado')
+                    ->where('estado', 'completado')
+                    ->first();
 
-            if (!$vaciado) {
-                return back()->withErrors(['error' => 'Debe finalizar el vaciado antes de asignar el lavado.']);
+                if (!$vaciado) {
+                    return back()->withErrors(['error' => 'Debe finalizar el vaciado antes de asignar el lavado.']);
+                }
             }
         }
+
 
         if ($tipo === 'llenado') {
-            $lavado = Proceso::where('report_id', $reporteId)
-                ->where('tipo', 'lavado')
-                ->where('estado', 'completado')
-                ->first();
+            // Verificar si el reporte requiere lavado
+            $reporte = Reporte::findOrFail($reporteId);
+            if ($reporte->lavado) { // si requiere lavado
+                $lavado = Proceso::where('report_id', $reporteId)
+                    ->where('tipo', 'lavado')
+                    ->where('estado', 'completado')
+                    ->first();
 
-            if (!$lavado) {
-                return back()->withErrors(['error' => 'Debe finalizar el lavado antes de asignar el llenado.']);
+                if (!$lavado) {
+                    return back()->withErrors(['error' => 'Debe finalizar el lavado antes de asignar el llenado.']);
+                }
             }
         }
+        
 
         // Buscar si ya existe un proceso de este tipo para este reporte
         $proceso = Proceso::where('report_id', $reporteId)
@@ -231,17 +240,17 @@ class ProcesoController extends Controller
     public function reactivar($id)
     {
         $proceso = Proceso::findOrFail($id);
-        $reporte = $proceso->reporte;
 
-        // Si el proceso ya estaba asignado pasa a en_proceso
-        if (!is_null($proceso->asignado_a)) {
+        // Revisar si ya había sido asignado alguna vez
+        if ($proceso->asignado_a) {
             $proceso->estado = 'en_proceso';
         } else {
-            // Si no estaba asignado, se conserva como pendiente
             $proceso->estado = 'pendiente';
         }
 
         $proceso->save();
+
+        $reporte = $proceso->reporte;
 
         // Reactivar columna en reportes según el tipo de proceso
         if ($proceso->tipo === 'vaciado') {
@@ -251,12 +260,11 @@ class ProcesoController extends Controller
         } elseif ($proceso->tipo === 'llenado') {
             $reporte->llenado = 1;
         }
+
+        // Actualizar el estatus general del reporte
+        $reporte->actualizarEstatus();
         $reporte->save();
 
         return redirect()->back()->with('success', 'Proceso reactivado correctamente.');
-    }
-
-
-
-    
+    }  
 }
