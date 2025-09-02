@@ -65,4 +65,15 @@ class User extends Authenticatable
         }
         return $this->permissions()->where('name', $permissionName)->exists();
     }
+
+    public function homeRoute()
+    {
+        return match($this->role) {
+            'admin' => route('admin.home'),
+            'extractor' => route('extractor.home'),
+            'otroRol' => route('otroRol.home'),
+            default => route('home'),
+        };
+    }
+
 }

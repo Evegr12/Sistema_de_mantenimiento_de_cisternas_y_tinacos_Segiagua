@@ -2,7 +2,11 @@
 
 @section('content')
 <div class="mt-3">
-    <a href="resources/views/auth.home-admin.blade.php" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br><br>
+    <a href="{{ auth()->user()->homeRoute() }}">
+    <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+</a>
+
+
 </div>
     <h3 class="mb-3 text-center">Detalle del Proceso</h3>
     <div class="container">

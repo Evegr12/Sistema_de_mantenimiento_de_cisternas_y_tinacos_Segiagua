@@ -36,6 +36,9 @@ use App\Http\Controllers\ConfiguracionController;
     Route::get('/administrador', [AdminController::class, 'index'])->name('admin.home');
     //eliminar reporte de la vista
     Route::delete('/reportes/{id}', [ReporteController::class, 'eliminar'])->name('reportes.delete');
+    // Reactivar un reporte eliminado
+    Route::put('/reportes/{id}/reactivar', [ReporteController::class, 'reactivar'])->name('reportes.reactivar');
+
     
     Route::prefix('administrador')->middleware('auth')->group(function () {
         Route::get('/usuarios', [UsuarioController::class, 'index'])->name('admin.usuarios');

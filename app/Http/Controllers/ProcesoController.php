@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class ProcesoController extends Controller
 {
 
-    public function formularioAsignar(Reporte $reporte)
+    public function formularioAsignar(Reporte $reporte, Request $request)
     {
         $reporte->load('procesos.usuario');
         $reporte = Reporte::with('procesos.usuario')->findOrFail($reporte->id);
@@ -23,7 +23,16 @@ class ProcesoController extends Controller
 
          // Carga procesos actuales para este reporte
         $procesos = $reporte->procesos->keyBy('tipo');
-        return view('procesos.asignar', compact('reporte', 'extractores', 'lavadores', 'llenadores'));
+        $rol = Auth::user()->rol; // o el campo real en tu modelo User
+         $backParam = $request->input('back', 'index'); // index por defecto
+
+        // decidir a dónde regresar
+        if ($backParam === 'porAlcaldia' && $request->filled('alcaldia_id')) {
+            $back = route('reportes.porAlcaldia', ['id' => $request->alcaldia_id]);
+        } else {
+            $back = route('reportes.index');
+        }
+        return view('procesos.asignar', compact('reporte', 'extractores', 'lavadores', 'llenadores', 'back'));
     }
 
     public function asignar(Request $request)

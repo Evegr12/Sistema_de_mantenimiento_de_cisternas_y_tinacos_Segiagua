@@ -1,6 +1,9 @@
 @extends('layouts.app-master')
 
 @section('content')
+    <a href="{{ $back }}">
+        <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+    </a><br>
     <h2>Editar usuario</h2>
 
     <form method="POST" action="{{ route('usuarios.update', $user->id) }}">

@@ -2,7 +2,9 @@
 
 @section('content')
 <div class="mt-3">
-    <a href="{{ route('reportes.index') }}" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
+    <a href="{{ $back }}">
+        <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+    </a><br>
 </div>
 <div class="container mt-4" style="max-width: 800px;">
     @csrf
@@ -97,18 +99,66 @@
         </div>
     </div>
 
-    <div class="text-center">
-        <a href="{{ route('reportes.edit', $reporte->id) }}" class="btn btn-warning btn-sm me-2">Editar</a>
-        @if(auth()->user()->hasPermission('eliminar_reportes'))
-            <form action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" method="POST" class="form-confirm d-inline" data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
-                @csrf
-                @method('PUT')
-                <button type="submit" class="btn btn-danger btn-sm me-2">Eliminar</button>
-                <a href="{{ route('asignar.extraccion', $reporte->id) }}" class="btn btn-primary btn-sm">Asignar proceso</a>
-            </form>
-            <a href="{{ route('reportes.index') }}" class="btn btn-secondary btn-sm">Volver a Reportes</a>
-        @endif
-    </div>
+    <div class="text-center d-flex flex-wrap gap-2 justify-content-center">
+    {{-- Editar --}}
+    <a href="{{ route('reportes.edit', ['id' => $reporte->id, 'back' => $back ?? 'index', 'alcaldia_id' => $reporte->alcaldia_id ?? null]) }}" 
+       class="btn btn-sm btn-warning"
+       data-bs-toggle="tooltip" 
+       data-bs-placement="top" 
+       title="Editar reporte">
+        <i class="fas fa-edit"></i>
+    </a>
+
+    {{-- Eliminar --}}
+    @if(auth()->user()->hasPermission('eliminar_reportes'))
+        <form action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" method="POST" 
+              class="form-confirm d-inline" 
+              data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
+            @csrf
+            @method('DELETE')
+            <button type="submit" 
+                    class="btn btn-danger btn-sm"
+                    data-bs-toggle="tooltip" 
+                    data-bs-placement="top" 
+                    title="Eliminar reporte">
+                <i class="fas fa-trash"></i>
+            </button>
+        </form>
+    @endif
+
+    {{-- Asignar o ver proceso --}}
+    @php
+        $procesoRoute = ['reporte' => $reporte->id, 'back' => $back ?? 'index', 'alcaldia_id' => $reporte->alcaldia_id ?? null];
+    @endphp
+
+    @if ($reporte->estatus === 'pendiente')
+        <a href="{{ route('asignar.extraccion', $procesoRoute) }}" 
+           class="btn btn-success btn-sm"
+           data-bs-toggle="tooltip" 
+           data-bs-placement="top" 
+           title="Asignar proceso">
+            <i class="fas fa-tasks"></i>
+        </a>
+    @elseif ($reporte->estatus === 'completado')
+        <a href="{{ route('asignar.extraccion', $procesoRoute) }}" 
+           class="btn btn-outline-info btn-sm"
+           data-bs-toggle="tooltip" 
+           data-bs-placement="top" 
+           title="Ver proceso">
+            <i class="fas fa-clipboard-check"></i>
+        </a>
+    @endif
+
+    {{-- Volver --}}
+    <a href="{{ $back ?? route('reportes.index') }}" 
+       class="btn btn-secondary btn-sm"
+       data-bs-toggle="tooltip" 
+       data-bs-placement="top" 
+       title="Volver">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+</div>
+
 </div>
 @endsection
 @section('scripts')
@@ -116,6 +166,10 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.form-confirm').forEach(form => {
+            let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+             })
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
 

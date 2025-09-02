@@ -85,7 +85,9 @@
 
 <div class="container py-4">
     <h3 class="mb-4 text-center">Reportes de la alcaldía: {{ $alcaldia->nombre }}</h3>
-
+    <a href="{{ route('reportes.create', ['back' => 'porAlcaldia', 'alcaldia_id' => $alcaldia->id]) }}" 
+        class="btn btn-success mb-3">Nuevo Reporte</a><br>
+    <br>
     @if ($reportes->isEmpty())
         <div class="alert alert-info text-center">No hay reportes para esta alcaldía.</div>
     @else
@@ -119,6 +121,8 @@
                         <option value="en_proceso" {{ request('estatus') == 'en_proceso' ? 'selected' : '' }}>En proceso</option>
                         <option value="incompleto" {{ request('estatus') == 'incompleto' ? 'selected' : '' }}>Incompleto</option>
                         <option value="completado" {{ request('estatus') == 'completado' ? 'selected' : '' }}>Completado</option>
+                        <option value="cancelado" {{ request('estatus') == 'cancelado' ? 'selected' : '' }}>Cancelado</option>
+                        <option value="eliminado" {{ request('estatus') == 'eliminado' ? 'selected' : '' }}>Eliminado</option>
                     </select>
                 </div>
                 {{-- Botón --}}
@@ -179,47 +183,64 @@
                             </td>
                             <td>{{ \Carbon\Carbon::parse($reporte->created_at)->format('d/m/Y') }}</td>
                             <td class="d-flex flex-wrap gap-1">
+                                
                                 {{-- Ver --}}
-                                <a href="{{ route('reportes.show', ['id' => $reporte->id]) }}" 
+                                <a href="{{ route('reportes.show', ['id' => $reporte->id, 'back' => 'porAlcaldia', 'alcaldia_id' => $alcaldia->id]) }}" 
                                 class="btn btn-sm btn-primary"
                                 data-bs-toggle="tooltip" 
                                 data-bs-placement="top" 
                                 title="Ver reporte">
                                     <i class="fas fa-eye"></i>
-                                </a>
-
-                                {{-- Editar --}}
-                                <a href="{{ route('reportes.edit', ['id' => $reporte->id]) }}" 
-                                class="btn btn-sm btn-warning"
-                                data-bs-toggle="tooltip" 
-                                data-bs-placement="top" 
-                                title="Editar reporte">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-
+                                </a>    
                                 {{-- Eliminar --}}
-                                @if(auth()->user()->hasPermission('eliminar_reportes'))
-                                    <form method="POST" 
-                                        action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" 
-                                        class="form-confirm d-inline" 
-                                        data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" 
-                                                class="btn btn-sm btn-danger"
+                                {{-- Si el reporte está eliminado --}}
+                                    @if($reporte->estatus === 'eliminado')
+                                        <form action="{{ route('reportes.reactivar', $reporte->id) }}" method="POST" class="d-inline" 
+                                            onsubmit="return confirm('¿Desea reactivar este reporte?')">
+                                            @csrf
+                                            @method('PUT')
+                                            <button 
+                                                type="submit" 
+                                                class="btn btn-sm btn-danger" 
                                                 data-bs-toggle="tooltip" 
                                                 data-bs-placement="top" 
+                                                title="Reporte eliminado, reactivar">
+                                                <i class="fas fa-redo"></i>
+                                            </button>
+                                        </form>
+                                    @else
+                                        {{-- Editar --}}
+                                        <a href="{{ route('reportes.edit', ['id' => $reporte->id, 'back' => 'porAlcaldia', 'alcaldia_id' => $alcaldia->id]) }}" 
+                                            class="btn btn-sm btn-warning" 
+                                            data-bs-toggle="tooltip" 
+                                            data-bs-placement="top" 
+                                            title="Editar reporte">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        {{-- Eliminar (solo si tiene permiso) --}}
+                                        @if(auth()->user()->hasPermission('eliminar_reportes'))
+                                            <form method="POST" action="{{ route('reportes.delete', ['id' => $reporte->id]) }}" 
+                                                class="delete-form d-inline" 
+                                                data-message="¿Seguro que quieres eliminar el reporte {{ $reporte->folio }}?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" 
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                class="btn btn-sm btn-danger" 
                                                 title="Eliminar reporte">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                @endif
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endif
 
                                 {{-- Cancelar proceso --}}
                                 @if ($procesoActivo)
                                     <form action="{{ route('procesos.cancelar', $procesoActivo->id) }}" 
                                         method="POST" 
-                                        class="form-confirm d-inline" 
+                                        class="form-form d-inline" 
                                         data-message="¿Seguro que deseas cancelar este proceso?">
                                         @csrf
                                         @method('PUT')
@@ -232,13 +253,12 @@
                                         </button>
                                     </form>
                                     {{-- Ver proceso mientras está en proceso --}}
-                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" 
-                                    class="btn btn-sm btn-outline-info"
-                                    data-bs-toggle="tooltip" data-bs-placement="top" 
-                                    title="Ver proceso">
-                                        <i class="fas fa-clipboard-check"></i>
+                                    <a href="{{ route('asignar.extraccion', ['reporte' => $reporte->id, 'back' => 'porAlcaldia', 'alcaldia_id' => $alcaldia->id]) }}" 
+                                        class="btn btn-sm btn-outline-info"
+                                        data-bs-toggle="tooltip" data-bs-placement="top" 
+                                        title="Ver proceso">
+                                            <i class="fas fa-clipboard-check"></i>
                                     </a>
-
                                 @elseif ($procesoCancelado)
                                     <form action="{{ route('procesos.reactivar', $procesoCancelado->id) }}" 
                                         method="POST" 
@@ -255,7 +275,7 @@
                                         </button>
                                     </form>
                                 @elseif ($reporte->estatus === 'pendiente')
-                                    <a href="{{ route('asignar.extraccion', $reporte->id) }}" 
+                                    <a href="{{ route('asignar.extraccion', ['reporte' => $reporte->id, 'back' => 'porAlcaldia', 'alcaldia_id' => $alcaldia->id]) }}" 
                                     class="btn btn-sm btn-success"
                                     data-bs-toggle="tooltip" 
                                     data-bs-placement="top" 
@@ -300,23 +320,33 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Inicializar tooltips en todos los botones
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl)
-    })
-
-    // Confirmación con SweetAlert para eliminar
     document.querySelectorAll('.delete-form').forEach(form => {
-        form.addEventListener('submit', function(e) {
+        let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+             })
+
+        form.addEventListener('submit', function (e) {
             e.preventDefault();
+
+            let message = this.dataset.message || "¿Estás seguro?";
+            
+            // Detectamos el tipo de acción según clase del botón
+            let button = form.querySelector('button');
+            let color = '#3085d6'; // azul por defecto
+            if(button.classList.contains('cancelar-btn')) color = '#95C408';
+
+            if(button.classList.contains('text-warning')) color = '#95C408'; // amarillo
+            if(button.classList.contains('text-danger')) color = '#d33';      // rojo
+            if(button.classList.contains('text-info')) color = '#17a2b8';    // azul claro
+
             Swal.fire({
-                title: '¿Estás seguro?',
-                text: "¿Seguro que quieres eliminar este reporte?",
+                title: 'Confirmar acción',
+                text: message,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
+                confirmButtonColor: color,
+                cancelButtonColor: '#6c757d', // gris para cancelar
                 confirmButtonText: 'Sí, eliminar',
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
@@ -326,6 +356,16 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+
+    // SweetAlert en caso de éxito
+    @if(session('success'))
+        Swal.fire({
+            title: '¡Éxito!',
+            text: '{{ session("success") }}',
+            icon: 'success',
+            confirmButtonText: 'OK'
+        });
+    @endif
 });
 </script>
 @endsection

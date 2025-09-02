@@ -1,7 +1,7 @@
 @extends('layouts.app-master')
 
 @section('content')
-<a href="{{ $back ?? route('reportes.index') }}">
+<a href="{{ $back }}">
     <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
 </a>
 

@@ -2,8 +2,9 @@
 
 @section('content')
 <div class="mt-3">
-    <a href="{{ route('admin.home') }}" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
-</div>
+    <a href="{{ auth()->user()->homeRoute() }}">
+    <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+</a>
 <div class="container py-4">
     <h2 class="text-center mb-4">Configuración de Cuenta</h2>
 

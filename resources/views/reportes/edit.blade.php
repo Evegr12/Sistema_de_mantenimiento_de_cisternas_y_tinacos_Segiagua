@@ -1,8 +1,8 @@
 @extends('layouts.app-master')
 @section('content')
-<div class="mt-3">
-    <a href="resources/views/auth.home-admin.blade.php" ><img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt=""></a><br>
-</div>
+<a href="{{ $back }}">
+    <img src="{{ asset('assets/img/volver-atras.png') }}" width="35" height="35" alt="Volver">
+</a>
 <div class="container mt-4" style="max-width: 900px;">
     <h5 class="mb-3">Editar Reporte:  {{ $reporte->folio }} </h5>
 
@@ -126,9 +126,24 @@
                 <label class="form-label">Descripción Adicional</label> 
                 <textarea name="descripcion" class="form-control" rows="3">{{ old('descripcion', $reporte->descripcion) }}</textarea> 
             </div> 
-            <div class="text-end"> 
-                <button type="submit" class="btn btn-primary">Guardar Cambios</button> 
-                <a href="{{ route('reportes.index') }}" class="btn btn-secondary">Cancelar</a> 
+            <div class="text-end">
+                {{-- Guardar --}}
+                <button type="submit" 
+                        class="btn btn-primary" 
+                        data-bs-toggle="tooltip" 
+                        data-bs-placement="top" 
+                        title="Guardar cambios">
+                    <i class="fas fa-save"></i> Guardar
+                </button>
+
+                {{-- Cancelar --}}
+                <a href="{{ $back ?? route('reportes.index') }}" 
+                class="btn btn-secondary" 
+                data-bs-toggle="tooltip" 
+                data-bs-placement="top" 
+                title="Cancelar y volver">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
             </div>
     </form>
 </div>
@@ -172,6 +187,10 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('.form-confirm').forEach(form => {
+                let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+             })
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
 

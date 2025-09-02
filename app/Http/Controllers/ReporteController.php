@@ -31,18 +31,22 @@ class ReporteController extends Controller
         if ($request->filled('alcaldia_id')) {
             $query->where('alcaldia_id', $request->alcaldia_id);
         }
-
+        
         // Filtro por estatus
         if ($request->filled('estatus')) {
             $query->where('estatus', $request->estatus);
+        } else {
+            // Mostrar solo activos si no se filtró
+            $query->activos();
         }
+
 
         // Filtro por nombre del solicitante
         if ($request->filled('nombre_solicitante')) {
             $query->where('nombre_solicitante', 'like', '%' . $request->nombre_solicitante . '%');
         }
 
-        $query->activos();
+        
 
         $alcaldias = Alcaldia::all();
         // Paginación + conservar filtros
@@ -56,13 +60,21 @@ class ReporteController extends Controller
 
 
     public function create(Request $request)
-    {
-        $user = Auth::user(); // Usuario autenticado
-        $alcaldias = DB::table('alcaldias')->get();
-        $back = $request->input('back', route('reportes.index')); 
-        return view('reportes.create', ['back' => route('reportes.index')], compact('alcaldias', 'user', 'back'));
+{
+    $user = Auth::user();
+    $backParam = $request->input('back', 'index'); // index por defecto
 
+    if ($backParam === 'porAlcaldia' && $request->filled('alcaldia_id')) {
+        $back = route('reportes.porAlcaldia', ['id' => $request->alcaldia_id]);
+    } else {
+        $back = route('reportes.index');
     }
+
+    $alcaldias = DB::table('alcaldias')->get();
+
+    return view('reportes.create', compact('alcaldias', 'user', 'back'));
+}
+
 
     public function store(Request $request)
     {
@@ -128,51 +140,57 @@ class ReporteController extends Controller
 
     }
 
-    public function show(string $id)
-    {
-        $reporte = DB::table('reportes')
-            ->leftJoin('users', 'reportes.user_id', '=', 'users.id')
-            ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
-            ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
-            ->select(
-                'reportes.*',
-                'users.name as nombre_capturista',
-                'alcaldias.nombre as nombre_alcaldia',
-                'colonias.nombre as nombre_colonia'
-            )
-            ->where('reportes.id', $id)
-            ->first();
+    public function show($id, Request $request)
+{
+    $reporte = DB::table('reportes')
+        ->leftJoin('users', 'reportes.user_id', '=', 'users.id')
+        ->leftJoin('alcaldias', 'reportes.alcaldia_id', '=', 'alcaldias.id')
+        ->leftJoin('colonias', 'reportes.colonia', '=', 'colonias.id')
+        ->select(
+            'reportes.*',
+            'users.name as nombre_capturista',
+            'alcaldias.nombre as nombre_alcaldia',
+            'colonias.nombre as nombre_colonia'
+        )
+        ->where('reportes.id', $id)
+        ->first();
 
-        $usuarioId = Auth::id();
-        $rol = Auth::user()->rol; // o el campo que uses para el rol
+    $usuarioId = Auth::id();
+    $rol = Auth::user()->rol; // o el campo real en tu modelo User
+    $backParam = $request->input('back', 'index'); // index por defecto
 
-        $procesoQuery = Proceso::with('reporte')
-            ->where('report_id', $id)
-            ->where('user_id', $usuarioId);
-
-        // Filtrar por tipo según el rol del usuario
-        if ($rol === 'llenador') {
-            $procesoQuery->where('tipo', 'llenado');
-        } elseif ($rol === 'extractor') {
-            $procesoQuery->where('tipo', 'extraccion');
-        } elseif ($rol === 'lavador') {
-            $procesoQuery->where('tipo', 'lavado');
-        }
-
-        $proceso = $procesoQuery->first();
-
-        
-        $proceso = $procesoQuery->first();
-
-        if (!$proceso) {
-            return view('reportes.show', compact('id', 'reporte'))->with('advertencia', 'No hay proceso asignado para este reporte.');
-        }
-
-        return view('reportes.show', compact('id', 'reporte', 'proceso'));
-
+    // decidir a dónde regresar
+    if ($backParam === 'porAlcaldia' && $request->filled('alcaldia_id')) {
+        $back = route('reportes.porAlcaldia', ['id' => $request->alcaldia_id]);
+    } else {
+        $back = route('reportes.index');
     }
 
-    public function edit(string $id)
+    // procesos filtrados por usuario y rol
+    $procesoQuery = Proceso::with('reporte')
+        ->where('report_id', $id)
+        ->where('user_id', $usuarioId);
+
+    if ($rol === 'llenador') {
+        $procesoQuery->where('tipo', 'llenado');
+    } elseif ($rol === 'extractor') {
+        $procesoQuery->where('tipo', 'extraccion');
+    } elseif ($rol === 'lavador') {
+        $procesoQuery->where('tipo', 'lavado');
+    }
+
+    $proceso = $procesoQuery->first();
+
+    if (!$proceso) {
+        return view('reportes.show', compact('id', 'reporte', 'back'))
+            ->with('advertencia', 'No hay proceso asignado para este reporte.');
+    }
+
+    return view('reportes.show', compact('id', 'reporte', 'proceso', 'back'));
+}
+
+
+    public function edit($id, Request $request)
     {
         // Obtener las alcaldías para el select
         $alcaldias = DB::table('alcaldias')->get();
@@ -184,9 +202,18 @@ class ReporteController extends Controller
 
         // Obtener colonias para la alcaldía guardada en el reporte
          $colonias = DB::table('colonias')->where('alcaldia_id', $reporte->alcaldia_id)->get();
+         $rol = Auth::user()->rol; // o el campo real en tu modelo User
+         $backParam = $request->input('back', 'index'); // index por defecto
 
-        return view('reportes.edit', compact('reporte', 'alcaldias', 'colonias'));
-    }
+        // decidir a dónde regresar
+        if ($backParam === 'porAlcaldia' && $request->filled('alcaldia_id')) {
+            $back = route('reportes.porAlcaldia', ['id' => $request->alcaldia_id]);
+        } else {
+            $back = route('reportes.index');
+        }
+
+            return view('reportes.edit', compact('reporte', 'alcaldias', 'colonias', 'back'));
+        }
 
     public function update(Request $request, $id)
     {
@@ -259,6 +286,21 @@ class ReporteController extends Controller
         $reporte->estatus = 'eliminado';
         $reporte->save();
         return redirect()->route('reportes.index')->with('success', 'Reporte eliminado!');
+    }
+
+    public function reactivar($id)
+    {
+        $reporte = Reporte::findOrFail($id);
+
+        // Solo permitir reactivar si estaba eliminado
+        if ($reporte->estatus === 'eliminado') {
+            $reporte->estatus = 'pendiente'; // o el estatus que quieras asignar
+            $reporte->save();
+
+            return redirect()->back()->with('success', 'Reporte reactivado correctamente.');
+        }
+
+        return redirect()->back()->with('error', 'El reporte no está eliminado.');
     }
 
     public function colonias($alcaldia_id)
