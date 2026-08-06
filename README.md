@@ -9,8 +9,6 @@ Aplicación web para registrar, administrar y dar seguimiento a servicios de man
 ![MySQL](https://img.shields.io/badge/MySQL-8E44AD?style=flat-square\&logo=mysql\&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-C2185B?style=flat-square\&logo=javascript\&logoColor=white)
 
-[![Ver demostración](https://img.shields.io/badge/Ver_demostración-8E44AD?style=for-the-badge\&logo=vercel\&logoColor=white)](https://sistema-de-mantenimiento-de-cistern.vercel.app/)
-
 </div>
 
 ---
